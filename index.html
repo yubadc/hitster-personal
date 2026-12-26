@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HITSTER PERSONAL — Edición Vinilo Neón • Spotify Mobile</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter y Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            night: '#0a0b16',
+            nightSoft: '#111327',
+            card: '#181b30',
+            magenta: '#ff2e93',
+            cyanx: '#00e5ff',
+            amberx: '#ffb800',
+            spotify: '#1DB954',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Fondo atmosférico oscuro neón-vinilo */
+    body {
+      background-color: #0a0b16;
+      color: #f4f4fa;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(255, 46, 147, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 10%, rgba(0, 229, 255, 0.13) 0%, transparent 36%),
+        radial-gradient(circle at 50% 94%, rgba(29, 185, 84, 0.08) 0%, transparent 40%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    /* Superficie tipo cristal oscuro */
+    .card-glass {
+      background: rgba(24, 27, 48, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Disco de vinilo neón realista */
+    .vinyl-disc {
+      background:
+        radial-gradient(circle at center, #0a0b16 0 13%, #ff2e93 13.5% 15.5%, #16182c 16% 36%, transparent 36.5%),
+        repeating-radial-gradient(circle at center, #111322 0px, #111322 2px, #1d2036 3px, #0d0f1d 4px);
+      box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.08),
+        0 0 34px rgba(255, 46, 147, 0.28),
+        inset 0 0 24px rgba(0, 0, 0, 0.92);
+      position: relative;
+    }
+    .vinyl-disc::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg 35deg,
+        rgba(255, 255, 255, 0.12) 55deg,
+        transparent 80deg 210deg,
+        rgba(0, 229, 255, 0.13) 235deg,
+        transparent 265deg 360deg
+      );
+      pointer-events: none;
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spinning {
+      animation: spinVinyl 2.8s linear infinite;
+    }
+
+    /* Ecualizador visual */
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.22); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      transform: scaleY(0.22);
+      transition: transform 0.2s ease;
+    }
+    .eq-active .eq-bar {
+      animation: eqBounce 0.72s ease-in-out infinite;
+    }
+    .eq-active .eq-bar:nth-child(2) { animation-duration: 0.52s; animation-delay: -0.1s; }
+    .eq-active .eq-bar:nth-child(3) { animation-duration: 0.88s; animation-delay: -0.3s; }
+    .eq-active .eq-bar:nth-child(4) { animation-duration: 0.62s; animation-delay: -0.2s; }
+    .eq-active .eq-bar:nth-child(5) { animation-duration: 0.78s; animation-delay: -0.45s; }
+    .eq-active .eq-bar:nth-child(6) { animation-duration: 0.58s; animation-delay: -0.15s; }
+    .eq-active .eq-bar:nth-child(7) { animation-duration: 0.92s; animation-delay: -0.35s; }
+
+    /* Flip 3D para revelar la tarjeta misteriosa */
+    .flip-scene {
+      perspective: 1200px;
+    }
+    .flip-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Contenedor oculto para YouTube IFrame API (evita spoilers) */
+    #yt-hidden-host {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 220px;
+      height: 220px;
+      opacity: 0.001;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    /* Scroll horizontal suave */
+    .timeline-scroll::-webkit-scrollbar {
+      height: 7px;
+    }
+    .timeline-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+    }
+    .timeline-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 229, 255, 0.32);
+      border-radius: 999px;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans selection:bg-magenta/30 selection:text-white">
+
+  <!-- Canvas de confeti -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full hidden"></canvas>
+
+  <!-- Reproductor HTML5 oculto para MP3/URL -->
+  <audio id="html5-audio" preload="auto" class="hidden"></audio>
+
+  <!-- Reproductor YouTube IFrame oculto -->
+  <div id="yt-hidden-host" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
+
+  <!-- Contenedor principal -->
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 pb-20">
+
+    <!-- Header compacto mobile-first -->
+    <header class="sticky top-0 z-30 pt-2.5 pb-2.5 mb-4 bg-night/85 backdrop-blur-md border-b border-white/10">
+      <div class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <!-- Marca -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full vinyl-disc flex items-center justify-center shrink-0">
+              <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-night border-2 border-cyanx"></span>
+            </div>
+            <div class="min-w-0">
+              <h1 class="font-display font-bold text-base sm:text-xl tracking-tight leading-none truncate">
+                <span class="text-white">HITSTER</span>
+                <span class="bg-gradient-to-r from-magenta via-amberx to-cyanx bg-clip-text text-transparent ml-1">PERSONAL</span>
+              </h1>
+              <p class="text-[10px] sm:text-[11px] text-white/55 mt-0.5 truncate">Edición Vinilo Neón • Sin spoilers</p>
+            </div>
+          </div>
+
+          <!-- Botón / indicador de estado de Spotify -->
+          <button id="btn-open-spotify-modal" class="shrink-0 px-3 py-2 rounded-full bg-card hover:bg-white/10 border border-white/15 flex items-center gap-2 text-xs font-semibold transition cursor-pointer">
+            <span id="spotify-status-dot" class="w-2.5 h-2.5 rounded-full bg-white/35 shrink-0"></span>
+            <span id="spotify-status-label" class="text-white/90">Spotify</span>
+          </button>
+        </div>
+
+        <!-- 3 pestañas superiores táctiles -->
+        <nav class="grid grid-cols-3 gap-1.5 bg-white/5 p-1 rounded-2xl border border-white/10">
+          <button data-tab="play" class="nav-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🎮</span><span>Jugar</span>
+          </button>
+          <button data-tab="songs" class="nav-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🎵</span><span>Mis canciones</span>
+          </button>
+          <button data-tab="rules" class="nav-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>📜</span><span>Reglas</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: JUGAR                                                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-play" class="space-y-5">
+
+      <!-- Vista de Configuración (Setup) -->
+      <div id="setup-view" class="card-glass rounded-3xl p-4 sm:p-8 max-w-3xl mx-auto">
+        <div class="text-center mb-5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-magenta/15 border border-magenta/30 text-magenta text-xs font-semibold mb-2.5">
+            ✨ Nueva partida • Spotify Mobile
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Prepara tu mesa musical</h2>
+          <p class="text-xs sm:text-sm text-white/60 mt-1">Configura jugadores, meta y mazo. Cada jugador empieza con 1 carta ancla.</p>
+        </div>
+
+        <!-- Acceso rápido a Spotify Connect -->
+        <div id="setup-spotify-banner" class="mb-5 p-3.5 rounded-2xl bg-spotify/10 border border-spotify/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="text-xs text-white/85">
+            <strong class="text-spotify block sm:inline">Spotify Connect (sin spoilers)</strong>
+            <span class="text-white/65"> o usa Modo DJ directo en la app de Spotify sin configurar nada.</span>
+          </div>
+          <button type="button" id="btn-setup-connect-spotify" class="shrink-0 px-3.5 py-2 rounded-xl bg-spotify text-night font-bold text-xs hover:brightness-110 transition cursor-pointer">
+            Configurar Spotify
+          </button>
+        </div>
+
+        <div class="space-y-5">
+          <!-- Jugadores -->
+          <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-white">Jugadores (1 a 6)</h3>
+                <p class="text-xs text-white/50">1 jugador = modo reto personal</p>
+              </div>
+              <button id="btn-add-player" class="px-3 py-2 rounded-xl bg-cyanx/15 hover:bg-cyanx/25 border border-cyanx/35 text-cyanx text-xs font-semibold transition cursor-pointer">
+                + Agregar
+              </button>
+            </div>
+            <div id="setup-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Meta y filtro de mazo -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-4">
+              <label class="block text-sm font-bold text-white mb-2.5">Meta de cartas para ganar</label>
+              <div id="goal-selector" class="grid grid-cols-3 gap-2">
+                <button data-goal="5" class="goal-btn py-3 rounded-xl text-sm font-bold border transition cursor-pointer">5</button>
+                <button data-goal="7" class="goal-btn py-3 rounded-xl text-sm font-bold border transition cursor-pointer">7</button>
+                <button data-goal="10" class="goal-btn py-3 rounded-xl text-sm font-bold border transition cursor-pointer">10</button>
+              </div>
+            </div>
+
+            <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-4">
+              <label class="block text-sm font-bold text-white mb-2.5">Filtro de mazo</label>
+              <div class="flex flex-col gap-2.5">
+                <label class="flex items-center gap-2.5 text-xs sm:text-sm text-white/85 cursor-pointer">
+                  <input type="radio" name="deck-filter" value="all" checked class="accent-magenta w-4 h-4" />
+                  <span>Todas las canciones (<span id="count-all-deck">0</span>)</span>
+                </label>
+                <label class="flex items-center gap-2.5 text-xs sm:text-sm text-white/85 cursor-pointer">
+                  <input type="radio" name="deck-filter" value="ready" class="accent-cyanx w-4 h-4" />
+                  <span>Solo con audio listo (<span id="count-ready-deck">0</span>)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toggle Fichas Hitster -->
+          <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <span class="text-amberx">★</span> Fichas Hitster (bonus)
+              </h3>
+              <p class="text-xs text-white/55 mt-0.5">+1 ficha al adivinar artista y título; úsala para cambiar rola o canjear 3 por carta.</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="toggle-tokens" type="checkbox" checked class="sr-only peer" />
+              <div class="w-11 h-6 bg-white/15 rounded-full peer peer-checked:bg-amberx transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+
+          <button id="btn-start-game" class="w-full py-4 rounded-2xl font-display font-bold text-base sm:text-lg text-night bg-gradient-to-r from-magenta via-amberx to-cyanx hover:brightness-110 active:scale-[0.99] transition shadow-lg shadow-magenta/25 cursor-pointer">
+            Empezar partida
+          </button>
+        </div>
+      </div>
+
+      <!-- Vista de Mesa Activa -->
+      <div id="game-view" class="hidden space-y-4">
+
+        <!-- Marcador compacto -->
+        <div class="card-glass rounded-2xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 text-xs text-white/65">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-white font-semibold" id="round-badge">Ronda 1</span>
+              <span>Meta: <strong class="text-cyanx" id="hud-goal">10</strong></span>
+              <span>•</span>
+              <span>Mazo: <strong class="text-white" id="hud-remaining">0</strong></span>
+            </div>
+            <button id="btn-open-reset" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-white/80 font-medium transition cursor-pointer">
+              Reiniciar
+            </button>
+          </div>
+          <div id="scoreboard" class="flex gap-2 overflow-x-auto pb-1 timeline-scroll"></div>
+        </div>
+
+        <!-- Zona central: Vinilo + Controles -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+          <!-- Tarjeta Misteriosa 3D -->
+          <div class="lg:col-span-5 flip-scene">
+            <div id="mystery-flip-card" class="flip-card w-full h-full min-h-[345px]">
+
+              <!-- Frente sin spoilers -->
+              <div class="flip-face card-glass rounded-3xl p-5 flex flex-col items-center justify-between text-center h-full border border-magenta/25">
+                <div class="w-full flex items-center justify-between gap-2">
+                  <span id="mystery-source-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-white/85">
+                    Misterio
+                  </span>
+                  <span class="text-xs text-white/60 font-medium truncate" id="turn-player-chip">Turno</span>
+                </div>
+
+                <!-- Vinilo -->
+                <div class="my-3 relative flex items-center justify-center">
+                  <div id="vinyl-el" class="w-36 h-36 sm:w-44 sm:h-44 rounded-full vinyl-disc flex items-center justify-center">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-night border-2 border-magenta/70 flex items-center justify-center">
+                      <span class="font-display font-bold text-3xl text-cyanx leading-none">?</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Ecualizador y estado -->
+                <div class="w-full">
+                  <div id="eq-container" class="flex items-end justify-center gap-1.5 h-7 mb-2.5">
+                    <span class="eq-bar w-2 h-full rounded-full bg-magenta"></span>
+                    <span class="eq-bar w-2 h-full rounded-full bg-cyanx"></span>
+                    <span class="eq-bar w-2 h-full rounded-full bg-amberx"></span>
+                    <span class="eq-bar w-2 h-full rounded-full bg-magenta"></span>
+                    <span class="eq-bar w-2 h-full rounded-full bg-cyanx"></span>
+                    <span class="eq-bar w-2 h-full rounded-full bg-amberx"></span>
+                    <span class="eq-bar w-2 h-full rounded-full bg-magenta"></span>
+                  </div>
+
+                  <p id="player-status-text" class="text-xs text-white/70 min-h-[1.2rem]">Pulsa Play para escuchar sin spoilers</p>
+
+                  <!-- Aviso Modo DJ -->
+                  <div id="player-dj-box" class="hidden mt-2.5 p-2.5 rounded-xl bg-spotify/10 border border-spotify/30 text-[11px] text-white/85 leading-snug">
+                    Pon play en la app de Spotify con la <strong>pantalla boca abajo</strong> o pide a alguien que haga de DJ en esta ronda para no ver el título.
+                  </div>
+
+                  <!-- Aviso Modo Demo -->
+                  <div id="player-demo-box" class="hidden mt-2.5 p-2.5 rounded-xl bg-amberx/10 border border-amberx/30 text-[11px] text-amberx">
+                    <span class="font-semibold">Sin audio (demo)</span> — puedes simular la reproducción o
+                    <button id="btn-go-add-audio" class="underline font-bold hover:text-white ml-0.5 cursor-pointer">agregar enlace</button>.
+                  </div>
+
+                  <!-- Error de reproducción -->
+                  <div id="player-error-box" class="hidden mt-2.5 p-3 rounded-xl bg-magenta/15 border border-magenta/40 text-xs text-white space-y-2">
+                    <p id="player-error-msg"></p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                      <button id="btn-error-dj" class="hidden px-3 py-1.5 rounded-lg bg-spotify text-night font-bold text-xs cursor-pointer">Abrir en Spotify (Modo DJ)</button>
+                      <button id="btn-error-reconnect" class="hidden px-3 py-1.5 rounded-lg bg-cyanx text-night font-bold text-xs cursor-pointer">Reconectar Spotify</button>
+                      <button id="btn-skip-error" class="px-3 py-1.5 rounded-lg bg-magenta text-white font-semibold text-xs cursor-pointer">Saltar canción</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reverso: Artista arriba, Año gigante al centro, Título abajo -->
+              <div id="reveal-face" class="flip-face flip-back absolute inset-0 card-glass rounded-3xl p-5 flex flex-col items-center justify-between text-center border-2 border-cyanx/40">
+                <div class="w-full flex items-center justify-between gap-2">
+                  <span id="reveal-result-badge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+                  <span id="reveal-token-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-amberx/20 text-amberx border border-amberx/40">+1 ★</span>
+                </div>
+
+                <div class="my-auto py-3">
+                  <p id="reveal-artist" class="text-sm sm:text-base font-semibold text-white/80 uppercase tracking-wide mb-1">Artista</p>
+                  <div id="reveal-year" class="font-display font-bold text-6xl sm:text-7xl bg-gradient-to-b from-white via-cyanx to-magenta bg-clip-text text-transparent leading-none my-2">
+                    2010
+                  </div>
+                  <h3 id="reveal-title" class="font-display font-bold text-xl sm:text-2xl text-white leading-tight mt-2">Título</h3>
+                </div>
+
+                <div class="w-full space-y-2.5">
+                  <p id="reveal-detail-text" class="text-xs text-white/75"></p>
+                  <a id="reveal-spotify-link" href="#" target="_blank" rel="noopener" class="hidden w-full py-2 rounded-xl bg-spotify/15 hover:bg-spotify/25 border border-spotify/40 text-spotify text-xs font-bold items-center justify-center gap-1.5 transition">
+                    <span>🎧</span> Abrir en Spotify
+                  </a>
+                  <button id="btn-next-turn" class="w-full py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base text-night bg-cyanx hover:brightness-110 transition cursor-pointer">
+                    Siguiente turno →
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Panel de Controles táctiles grandes -->
+          <div class="lg:col-span-7 flex flex-col gap-3">
+            <div class="card-glass rounded-3xl p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 class="font-display font-bold text-base sm:text-lg text-white">Controles de audio</h3>
+                  <button id="btn-safe-tip" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-white/75 cursor-pointer">
+                    🔕 Modo seguro
+                  </button>
+                </div>
+
+                <!-- Botones principales -->
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button id="btn-play-pause" class="col-span-2 py-4 px-4 rounded-2xl bg-gradient-to-r from-magenta to-pink-500 hover:brightness-110 active:scale-[0.99] text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-magenta/25 transition cursor-pointer">
+                    <span id="play-icon">▶</span>
+                    <span id="play-label">Reproducir</span>
+                  </button>
+
+                  <button id="btn-restart-clip" class="py-3.5 px-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    ↺ Reiniciar
+                  </button>
+
+                  <button id="btn-secondary-action" class="py-3.5 px-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    +15s ⏭
+                  </button>
+                </div>
+
+                <!-- Botón directo Modo DJ / Copiar URI cuando es Spotify -->
+                <div id="spotify-dj-actions" class="hidden mt-2.5 flex flex-wrap gap-2">
+                  <button id="btn-copy-spotify-uri" class="flex-1 py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white/85 cursor-pointer">
+                    📋 Copiar spotify:track:ID
+                  </button>
+                  <button id="btn-switch-device-quick" class="flex-1 py-2.5 px-3 rounded-xl bg-spotify/15 hover:bg-spotify/25 border border-spotify/35 text-xs font-semibold text-spotify cursor-pointer">
+                    📱 Dispositivo Spotify
+                  </button>
+                </div>
+
+                <!-- Acciones con fichas -->
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                  <button id="btn-swap-song" class="px-3.5 py-2.5 rounded-xl bg-amberx/15 hover:bg-amberx/25 border border-amberx/35 text-amberx text-xs font-semibold transition cursor-pointer">
+                    ↻ Cambiar <span id="swap-cost-label">(1 ★)</span>
+                  </button>
+                  <button id="btn-redeem-card" class="px-3.5 py-2.5 rounded-xl bg-cyanx/15 hover:bg-cyanx/25 border border-cyanx/35 text-cyanx text-xs font-semibold transition cursor-pointer">
+                    🎁 Canjear 3 ★ por carta
+                  </button>
+                  <span id="steal-active-badge" class="hidden px-3 py-1 rounded-full bg-magenta/20 border border-magenta/40 text-magenta text-xs font-bold">
+                    ⚡ Robo activo
+                  </span>
+                </div>
+              </div>
+
+              <!-- Opciones previas a confirmar colocación -->
+              <div class="pt-3.5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <label id="guess-bonus-wrapper" class="flex items-center gap-2.5 cursor-pointer select-none">
+                  <input id="chk-bonus-guess" type="checkbox" class="w-5 h-5 accent-amberx rounded" />
+                  <span class="text-xs sm:text-sm text-white/90">
+                    ¿Adivinó artista y canción? <strong class="text-amberx">(+1 ★)</strong>
+                  </span>
+                </label>
+
+                <button id="btn-open-steal" class="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-magenta/20 border border-white/15 hover:border-magenta/40 text-xs font-semibold text-white/90 transition cursor-pointer">
+                  ⚡ Robo de otro jugador
+                </button>
+              </div>
+            </div>
+
+            <!-- Instrucción contextual -->
+            <div class="card-glass rounded-2xl px-4 py-3 flex items-center gap-3 text-xs sm:text-sm text-white/80">
+              <span class="text-cyanx text-lg">👇</span>
+              <p>Toca <strong>"Colocar aquí"</strong> en la línea del tiempo para confirmar la posición y revelar la carta.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Línea del tiempo interactiva -->
+        <div class="card-glass rounded-3xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-white">
+                Línea del tiempo de <span id="timeline-owner-name" class="text-cyanx">Jugador</span>
+              </h3>
+              <p class="text-[11px] text-white/50">De izquierda (más antigua) a derecha (más reciente).</p>
+            </div>
+            <span id="timeline-count-badge" class="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-white/90">1 / 10</span>
+          </div>
+          <div id="timeline-container" class="flex items-stretch gap-2.5 overflow-x-auto pb-3 pt-1 timeline-scroll min-h-[168px]"></div>
+        </div>
+      </div>
+
+      <!-- Vista de Victoria -->
+      <div id="victory-view" class="hidden card-glass rounded-3xl p-6 sm:p-10 max-w-2xl mx-auto text-center border border-amberx/40">
+        <div class="text-5xl mb-3">🏆</div>
+        <p class="text-xs uppercase tracking-widest text-amberx font-bold mb-1">¡Tenemos campeón!</p>
+        <h2 id="winner-name" class="font-display font-bold text-3xl sm:text-5xl bg-gradient-to-r from-amberx via-magenta to-cyanx bg-clip-text text-transparent mb-6">
+          Jugador 1
+        </h2>
+        <div id="victory-standings" class="space-y-2 mb-7 text-left"></div>
+        <button id="btn-play-again" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-display font-bold text-night bg-gradient-to-r from-cyanx to-amberx hover:brightness-110 transition cursor-pointer">
+          Jugar otra vez
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: MIS CANCIONES                                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-songs" class="hidden space-y-5">
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-white">Editor de tu playlist</h2>
+          <p class="text-xs sm:text-sm text-white/60">Pega el enlace de <em>Compartir → Copiar enlace</em> de Spotify para cada canción.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="px-3.5 py-2 rounded-2xl card-glass text-center">
+            <span class="block text-[10px] text-white/50 uppercase">Total</span>
+            <strong id="songs-total-count" class="font-display text-lg text-white">0</strong>
+          </div>
+          <div class="px-3.5 py-2 rounded-2xl card-glass text-center">
+            <span class="block text-[10px] text-white/50 uppercase">Con audio</span>
+            <strong id="songs-ready-count" class="font-display text-lg text-spotify">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nota de ejemplos y archivos locales -->
+      <div class="rounded-2xl bg-amberx/10 border border-amberx/30 px-4 py-3 text-xs text-amberx/95 space-y-1">
+        <p><strong>💡 Ejemplos iniciales:</strong> Las 10 canciones precargadas están en modo <em>Sin audio (demo)</em> sin IDs falsos. Edita cada una o agrega las tuyas pegando su enlace de Spotify.</p>
+        <p><strong>ℹ️ Archivos locales (MP3/M4A/WAV/OGG):</strong> Solo permanecen cargados mientras no cierres ni recargues la pestaña. Para conservar tu mazo permanentemente, usa enlaces de Spotify/YouTube y exporta tu JSON.</p>
+      </div>
+
+      <!-- Formulario Agregar / Editar -->
+      <div class="card-glass rounded-3xl p-4 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h3 id="song-form-title" class="font-display font-bold text-lg text-white">Agregar nueva canción</h3>
+          <button id="btn-cancel-edit" class="hidden px-3 py-1.5 rounded-xl bg-white/10 text-xs text-white/80 hover:bg-white/20 cursor-pointer">Cancelar</button>
+        </div>
+
+        <form id="song-form" class="space-y-3.5">
+          <input type="hidden" id="song-edit-id" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-4">
+              <label class="block text-xs text-white/70 mb-1">Título *</label>
+              <input id="input-title" type="text" required placeholder="Ej. Pensando en ti" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:border-cyanx focus:outline-none text-sm text-white" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-xs text-white/70 mb-1">Artista *</label>
+              <input id="input-artist" type="text" required placeholder="Ej. Canserbero" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:border-cyanx focus:outline-none text-sm text-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-white/70 mb-1">Año original *</label>
+              <input id="input-year" type="number" min="1900" max="2026" required placeholder="2010" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:border-cyanx focus:outline-none text-sm text-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-white/70 mb-1">Inicio (seg)</label>
+              <input id="input-start" type="number" min="0" value="0" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:border-cyanx focus:outline-none text-sm text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-4">
+              <label class="block text-xs text-white/70 mb-1">Tipo de fuente</label>
+              <select id="input-source-type" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1a1d35] border border-white/15 focus:border-cyanx focus:outline-none text-sm text-white">
+                <option value="spotify" selected>Spotify (recomendado)</option>
+                <option value="youtube">YouTube</option>
+                <option value="url">URL directa de audio</option>
+                <option value="local">Archivo local (MP3/M4A/WAV/OGG)</option>
+                <option value="none">Sin audio (demo)</option>
+              </select>
+            </div>
+
+            <!-- Campo URL unificado para Spotify / YouTube / URL directa -->
+            <div id="source-link-box" class="sm:col-span-8">
+              <label id="source-link-label" class="block text-xs text-white/70 mb-1">Enlace o ID de Spotify (detecta Spotify o YouTube automáticamente)</label>
+              <input id="input-media-url" type="text" placeholder="https://open.spotify.com/track/... o spotify:track:..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:border-spotify focus:outline-none text-sm text-white" />
+            </div>
+
+            <!-- Campo Archivo Local -->
+            <div id="source-local-box" class="hidden sm:col-span-8">
+              <label class="block text-xs text-white/70 mb-1">Selecciona archivo de audio</label>
+              <input id="input-local-file" type="file" accept="audio/*" class="w-full text-xs text-white/80 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-cyanx/20 file:text-cyanx file:font-semibold cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+            <button type="submit" id="btn-save-song" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-cyanx to-magenta text-night font-bold text-sm hover:brightness-110 transition cursor-pointer">
+              + Guardar canción
+            </button>
+
+            <label class="w-full sm:w-auto px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white cursor-pointer transition inline-flex items-center justify-center gap-2">
+              <span>📂 Subir varios MP3 a la vez</span>
+              <input id="input-bulk-mp3" type="file" accept="audio/*" multiple class="hidden" />
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <!-- Bloque plegable: Carga rápida desde texto -->
+      <details class="card-glass rounded-2xl p-4 group">
+        <summary class="cursor-pointer font-display font-bold text-sm text-cyanx flex items-center justify-between list-none">
+          <span>⚡ Carga rápida desde texto (varias canciones a la vez)</span>
+          <span class="text-white/50 group-open:rotate-180 transition">▾</span>
+        </summary>
+        <div class="mt-3 space-y-2.5">
+          <p class="text-xs text-white/60">Pega una canción por línea con el formato:<br /><code class="text-cyanx">Título | Artista | Año | Link de Spotify | Inicio(opcional)</code></p>
+          <textarea id="bulk-text-input" rows="4" placeholder="Pensando en ti | Canserbero | 2010 | https://open.spotify.com/track/... | 30" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:border-cyanx focus:outline-none text-xs text-white font-mono"></textarea>
+          <button id="btn-bulk-text-add" class="px-4 py-2.5 rounded-xl bg-spotify text-night font-bold text-xs hover:brightness-110 transition cursor-pointer">
+            Añadir canciones desde texto
+          </button>
+        </div>
+      </details>
+
+      <!-- Barra Importar / Exportar -->
+      <div class="card-glass rounded-2xl p-3.5 flex flex-wrap items-center gap-2">
+        <button id="btn-export-json" class="px-3 py-2 rounded-xl bg-cyanx/15 hover:bg-cyanx/25 border border-cyanx/30 text-cyanx text-xs font-semibold cursor-pointer">⬇ Exportar JSON</button>
+        <button id="btn-export-csv" class="px-3 py-2 rounded-xl bg-cyanx/15 hover:bg-cyanx/25 border border-cyanx/30 text-cyanx text-xs font-semibold cursor-pointer">⬇ Exportar CSV</button>
+        <label class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold cursor-pointer">
+          ⬆ Importar JSON/CSV
+          <input id="input-import-file" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
+        </label>
+        <div class="flex-1"></div>
+        <button id="btn-restore-defaults" class="px-3 py-2 rounded-xl bg-amberx/15 hover:bg-amberx/25 border border-amberx/35 text-amberx text-xs font-semibold cursor-pointer">Restaurar ejemplos</button>
+        <button id="btn-clear-songs" class="px-3 py-2 rounded-xl bg-magenta/15 hover:bg-magenta/25 border border-magenta/35 text-magenta text-xs font-semibold cursor-pointer">Vaciar lista</button>
+      </div>
+
+      <!-- Buscador y lista -->
+      <div class="space-y-3">
+        <input id="search-songs" type="search" placeholder="Buscar por título, artista, año o fuente..." class="w-full px-4 py-3 rounded-2xl card-glass focus:border-cyanx focus:outline-none text-sm text-white placeholder:text-white/40" />
+        <div id="songs-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: REGLAS                                                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-rules" class="hidden space-y-5 max-w-4xl mx-auto">
+      <div class="text-center">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Reglas y guía de Spotify</h2>
+        <p class="text-xs sm:text-sm text-white/60 mt-1">Todo para jugar en el celular con Spotify Premium sin spoilers.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="card-glass rounded-3xl p-5 border-t-2 border-cyanx/60">
+          <div class="text-2xl mb-1.5">🎯</div>
+          <h3 class="font-display font-bold text-base text-white mb-1">1. Carta ancla inicial</h3>
+          <p class="text-xs sm:text-sm text-white/75 leading-relaxed">Cada jugador arranca con <strong>1 carta boca arriba</strong> con su año visible como referencia en su línea del tiempo.</p>
+        </div>
+        <div class="card-glass rounded-3xl p-5 border-t-2 border-magenta/60">
+          <div class="text-2xl mb-1.5">📅</div>
+          <h3 class="font-display font-bold text-base text-white mb-1">2. Orden cronológico y empates</h3>
+          <p class="text-xs sm:text-sm text-white/75 leading-relaxed">Coloca la canción antes, entre o después de tus cartas. Si el <strong>año coincide</strong> con una vecina, cuenta como acierto.</p>
+        </div>
+        <div class="card-glass rounded-3xl p-5 border-t-2 border-amberx/60">
+          <div class="text-2xl mb-1.5">★</div>
+          <h3 class="font-display font-bold text-base text-white mb-1">3. Fichas Hitster y robos</h3>
+          <p class="text-xs sm:text-sm text-white/75 leading-relaxed">Acertar artista y título da <strong>+1 ficha</strong>. Úsala para <strong>Cambiar canción</strong> (1 ★), <strong>Canjear por carta</strong> (3 ★) o activar un <strong>Robo</strong> cuando alguien se equivoque.</p>
+        </div>
+        <div class="card-glass rounded-3xl p-5 border-t-2 border-spotify/60">
+          <div class="text-2xl mb-1.5">🔕</div>
+          <h3 class="font-display font-bold text-base text-white mb-1">4. Tip vital para celular</h3>
+          <p class="text-xs sm:text-sm text-white/75 leading-relaxed">Activa el modo <strong>No molestar</strong> en tu teléfono (o desactiva vistas previas de Spotify) para que la notificación del reproductor no spoilee la canción al pasar el celular.</p>
+        </div>
+      </div>
+
+      <!-- Guía paso a paso Spotify Connect (PKCE) -->
+      <div class="card-glass rounded-3xl p-5 sm:p-6 space-y-3 border border-spotify/30">
+        <h3 class="font-display font-bold text-lg text-spotify flex items-center gap-2">🎧 Cómo conectar Spotify Connect (OAuth PKCE en GitHub Pages)</h3>
+        <ol class="list-decimal list-inside space-y-2.5 text-xs sm:text-sm text-white/80 leading-relaxed">
+          <li>Entra a <strong>developer.spotify.com/dashboard</strong> e inicia sesión con tu cuenta de Spotify Premium.</li>
+          <li>Crea una app nueva (**Create app**). En <strong>Redirect URI</strong>, pega exactamente la URL de tu juego publicada en GitHub Pages (la puedes copiar desde el botón <strong>Spotify</strong> arriba a la derecha).</li>
+          <li>Marca la API <strong>Web API</strong> y guarda. Copia tu <strong>Client ID</strong> (nunca necesitas el Client Secret).</li>
+          <li>Si tu app está en <strong>Development Mode</strong>, abre <strong>User Management</strong> en el panel de Spotify y añade el correo de tu cuenta Premium.</li>
+          <li>En este juego, toca <strong>Spotify</strong> arriba, pega tu <strong>Client ID</strong>, pulsa <strong>Conectar con Spotify</strong>, abre la app de Spotify un segundo en tu celular y dale <strong>Actualizar dispositivos</strong>.</li>
+        </ol>
+        <p class="text-xs text-white/60 pt-1">¿Sin ganas de configurar APIs? Usa <strong>Modo DJ</strong> en cualquier canción de Spotify: se abre directo en la app oficial con cero configuración.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal de Spotify Connect -->
+  <div id="spotify-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="card-glass rounded-3xl p-5 max-w-md w-full border border-spotify/35 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-spotify"></span>
+          <h3 class="font-display font-bold text-lg text-white">Spotify Connect (PKCE)</h3>
+        </div>
+        <button id="btn-close-spotify-modal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm cursor-pointer">×</button>
+      </div>
+
+      <!-- Advertencia file:// -->
+      <div id="spotify-origin-warning" class="hidden p-3 rounded-2xl bg-amberx/15 border border-amberx/40 text-xs text-amberx">
+        ⚠️ Estás abriendo el archivo desde <code>file://</code> o un entorno local no HTTPS. Spotify Connect funciona mejor una vez subido a <strong>GitHub Pages (https://...)</strong>. Mientras tanto puedes usar <strong>Modo DJ</strong>.
+      </div>
+
+      <!-- Redirect URI exacto -->
+      <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-3 space-y-1.5">
+        <label class="block text-[11px] font-semibold text-white/65 uppercase">Redirect URI (copia y pega en Spotify Dashboard)</label>
+        <div class="flex items-center gap-2">
+          <input id="spotify-redirect-uri" type="text" readonly class="flex-1 px-2.5 py-2 rounded-xl bg-black/30 border border-white/10 text-[11px] text-cyanx font-mono truncate" />
+          <button id="btn-copy-redirect" class="shrink-0 px-3 py-2 rounded-xl bg-cyanx/15 hover:bg-cyanx/25 border border-cyanx/35 text-cyanx text-xs font-bold cursor-pointer">Copiar</button>
+        </div>
+      </div>
+
+      <!-- Client ID -->
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-white/80">Client ID de Spotify for Developers</label>
+        <div class="flex gap-2">
+          <input id="spotify-client-id" type="text" placeholder="Pega tu Client ID aquí..." class="flex-1 px-3 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:border-spotify focus:outline-none text-xs text-white font-mono" />
+          <button id="btn-save-client-id" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer">Guardar</button>
+        </div>
+      </div>
+
+      <!-- Estado de sesión -->
+      <div id="spotify-logged-out-box" class="space-y-2">
+        <button id="btn-spotify-login" class="w-full py-3 rounded-2xl bg-spotify text-night font-display font-bold text-sm hover:brightness-110 transition cursor-pointer">
+          Conectar con Spotify
+        </button>
+        <p class="text-[11px] text-white/55 text-center">Usa OAuth 2.0 PKCE seguro desde el navegador (sin backend ni secretos).</p>
+      </div>
+
+      <div id="spotify-logged-in-box" class="hidden space-y-3">
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-spotify/15 border border-spotify/35">
+          <div>
+            <p class="text-[11px] text-spotify font-semibold uppercase">Conectado</p>
+            <p id="spotify-user-name" class="text-sm font-bold text-white">Cuenta Spotify</p>
+          </div>
+          <button id="btn-spotify-logout" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-magenta/25 text-xs text-white/85 font-semibold cursor-pointer">Cerrar sesión</button>
+        </div>
+
+        <!-- Selector de dispositivo -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-white/85">Dispositivo de reproducción</label>
+            <button id="btn-refresh-devices" class="px-2.5 py-1 rounded-lg bg-cyanx/15 text-cyanx text-[11px] font-semibold cursor-pointer">↻ Actualizar dispositivos</button>
+          </div>
+          <select id="spotify-device-select" class="w-full px-3 py-2.5 rounded-xl bg-[#1a1d35] border border-white/15 text-xs text-white">
+            <option value="">Selecciona un dispositivo...</option>
+          </select>
+          <p class="text-[11px] text-white/60 leading-snug">
+            💡 Si tu celular no aparece, abre la app de Spotify un segundo, reproduce/pausa cualquier canción y regresa aquí.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de Toasts -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-[calc(100%-2rem)]"></div>
+
+  <!-- Modal genérico (sin alert/confirm) -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="card-glass rounded-3xl p-5 max-w-sm w-full border border-white/15 shadow-2xl">
+      <h3 id="modal-title" class="font-display font-bold text-lg text-white mb-2">Confirmar</h3>
+      <p id="modal-message" class="text-sm text-white/75 mb-4"></p>
+      <div id="modal-extra" class="mb-4 hidden"></div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer">Cancelar</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-magenta hover:brightness-110 text-xs font-bold text-white cursor-pointer">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN                                               -->
+  <!-- ===================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_SONGS_KEY = 'hitster_personal_songs_v1';
+      const STORAGE_SPOTIFY_CLIENT_ID = 'hitster_spotify_client_id';
+      const STORAGE_SPOTIFY_TOKENS = 'hitster_spotify_tokens';
+      const STORAGE_SPOTIFY_VERIFIER = 'hitster_spotify_code_verifier';
+      const STORAGE_SPOTIFY_DEVICE = 'hitster_spotify_device_id';
+      const SPOTIFY_SCOPES = 'user-modify-playback-state user-read-playback-state user-read-private';
+
+      // 10 canciones icónicas de ejemplo en modo Sin audio (demo) — SIN Spotify IDs inventados
+      const DEFAULT_SONGS = [
+        { id: 'def-1', title: 'Pensando en ti', artist: 'Canserbero', year: 2010, sourceType: 'none', spotifyId: '', spotifyUrl: '', youtubeUrl: '', youtubeId: '', directUrl: '', start: 0 },
+        { id: 'def-2', title: 'Do I Wanna Know?', artist: 'Arctic Monkeys', year: 2013, sourceType: 'none', spotifyId: '', spotifyUrl: '', youtubeUrl: '', youtubeId: '', directUrl: '', start: 0 },
+        { id: 'def-3', title: 'Bohemian Rhapsody', artist: 'Queen', year: 1975, sourceType: 'none', spotifyId: '', spotifyUrl: '', youtubeUrl: '', youtubeId: '', directUrl: '', start: 0 },
+        { id: 'def-4', title: 'Billie Jean', artist: 'Michael Jackson', year: 1982, sourceType: 'none', spotifyId: '', spotifyUrl: '', youtubeUrl: '', youtubeId: '', directUrl: '', start: 0 },
+        { id: 'def-5', title: 'Smells Like Teen Spirit', artist: 'Nirvana', year: 1991, sourceType: 'none', spotifyId: '', spotifyUrl: '', youtubeUrl: '', youtubeId: '', directUrl: '', start: 0 },
+        { id: 'def-6', title: 'One More Time', artist: 'Daft Punk', year: 2000, sourceType: 'none', spotifyId: '', spotifyUrl: '', youtubeUrl: '', youtubeId: '', directUrl: '', start: 0 },
+        { id: 'def-7', title: 'Clocks', artist: 'Coldplay', year: 2002, sourceType: 'none', spotifyId: '', spotifyUrl: '', youtubeUrl: '', youtubeId: '', directUrl: '', start: 0 },
+        { id: 'def-8', title: 'Lose Yourself', artist: 'Eminem', year: 2002, sourceType: 'none', spotifyId: '', spotifyUrl: '', youtubeUrl: '', youtubeId: '', directUrl: '', start: 0 },
+        { id: 'def-9', title: 'Hey Ya!', artist: 'OutKast', year: 2003, sourceType: 'none', spotifyId: '', spotifyUrl: '', youtubeUrl: '', youtubeId: '', directUrl: '', start: 0 },
+        { id: 'def-10', title: 'Blinding Lights', artist: 'The Weeknd', year: 2019, sourceType: 'none', spotifyId: '', spotifyUrl: '', youtubeUrl: '', youtubeId: '', directUrl: '', start: 0 },
+      ];
+
+      const state = {
+        songs: [],
+        localBlobMap: new Map(),
+        setupPlayers: ['Jugador 1', 'Jugador 2'],
+        goal: 10,
+        deckFilter: 'all',
+        useTokens: true,
+
+        // Partida
+        inGame: false,
+        players: [],
+        activePlayerIndex: 0,
+        round: 1,
+        usedIds: new Set(),
+        deckPool: [],
+        currentSong: null,
+        stealPlayerIndex: null,
+        revealed: false,
+        errorOccurred: false,
+
+        // Reproducción
+        isPlaying: false,
+        isDemoSimulating: false,
+        ytPlayer: null,
+        ytReady: false,
+        previewingSongId: null,
+
+        // Spotify PKCE
+        spotifyClientId: '',
+        spotifyTokens: null, // { access_token, refresh_token, expires_at }
+        spotifyUser: null,
+        spotifyDeviceId: '',
+        spotifyDevices: [],
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      // -------------------------------------------------------------------
+      // UTILIDADES GENERALES
+      // -------------------------------------------------------------------
+      function uid() {
+        return 's-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg, type = 'info') {
+        const colors = {
+          info: 'border-cyanx/40 text-white bg-card',
+          success: 'border-spotify/50 text-emerald-200 bg-card',
+          warning: 'border-amberx/50 text-amberx bg-card',
+          error: 'border-magenta/50 text-pink-200 bg-card',
+        };
+        const el = document.createElement('div');
+        el.className = `toast-enter px-4 py-3 rounded-2xl border text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        $('toast-container').appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      function openModal({ title, message, confirmText = 'Aceptar', cancelText = 'Cancelar', extraHTML = '', onConfirm }) {
+        $('modal-title').textContent = title;
+        $('modal-message').textContent = message;
+        $('modal-confirm').textContent = confirmText;
+        $('modal-cancel').textContent = cancelText;
+        const extra = $('modal-extra');
+        if (extraHTML) {
+          extra.innerHTML = extraHTML;
+          extra.classList.remove('hidden');
+        } else {
+          extra.innerHTML = '';
+          extra.classList.add('hidden');
+        }
+        const overlay = $('modal-overlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+
+        const close = () => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+          $('modal-confirm').onclick = null;
+          $('modal-cancel').onclick = null;
+        };
+        $('modal-cancel').onclick = close;
+        $('modal-confirm').onclick = () => {
+          if (onConfirm) onConfirm(extra);
+          close();
+        };
+      }
+
+      function copyTextSafe(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copiado al portapapeles.', 'success')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copiado al portapapeles.', 'success');
+        } catch {
+          showToast('No se pudo copiar automáticamente.', 'warning');
+        }
+        ta.remove();
+      }
+
+      // -------------------------------------------------------------------
+      // EXTRACTORES DE IDs (Spotify & YouTube)
+      // -------------------------------------------------------------------
+      function extractSpotifyTrackId(input) {
+        const raw = (input || '').trim();
+        if (!raw) return '';
+        if (/^[a-zA-Z0-9]{22}$/.test(raw)) return raw;
+        const uriMatch = raw.match(/spotify:track:([a-zA-Z0-9]{22})/i);
+        if (uriMatch) return uriMatch[1];
+        const urlMatch = raw.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([a-zA-Z0-9]{22})/i);
+        if (urlMatch) return urlMatch[1];
+        return '';
+      }
+
+      function parseStartSeconds(val) {
+        if (!val) return 0;
+        const s = String(val).trim();
+        if (/^\d+$/.test(s)) return parseInt(s, 10);
+        const h = s.match(/(\d+)h/i);
+        const m = s.match(/(\d+)m/i);
+        const sec = s.match(/(\d+)s/i);
+        if (h || m || sec) {
+          return (h ? parseInt(h[1], 10) * 3600 : 0) + (m ? parseInt(m[1], 10) * 60 : 0) + (sec ? parseInt(sec[1], 10) : 0);
+        }
+        return 0;
+      }
+
+      function extractYouTubeInfo(input) {
+        const raw = (input || '').trim();
+        if (!raw) return { videoId: '', start: 0 };
+        if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return { videoId: raw, start: 0 };
+        try {
+          const url = new URL(raw.startsWith('http') ? raw : 'https://' + raw);
+          let videoId = '';
+          if (url.hostname.includes('youtu.be')) {
+            videoId = url.pathname.replace('/', '').slice(0, 11);
+          } else if (url.searchParams.get('v')) {
+            videoId = url.searchParams.get('v').slice(0, 11);
+          } else if (url.pathname.includes('/embed/') || url.pathname.includes('/shorts/')) {
+            const parts = url.pathname.split('/');
+            videoId = (parts[parts.length - 1] || '').slice(0, 11);
+          }
+          const tParam = url.searchParams.get('t') || url.searchParams.get('start') || '';
+          return { videoId, start: parseStartSeconds(tParam) };
+        } catch {
+          return { videoId: '', start: 0 };
+        }
+      }
+
+      function isSongAudioReady(song) {
+        if (!song) return false;
+        if (song.sourceType === 'spotify' && song.spotifyId) return true;
+        if (song.sourceType === 'youtube' && song.youtubeId) return true;
+        if (song.sourceType === 'url' && song.directUrl) return true;
+        if (song.sourceType === 'local' && state.localBlobMap.has(song.id)) return true;
+        return false;
+      }
+
+      function getSourceBadge(song) {
+        if (song.sourceType === 'spotify' && song.spotifyId) return { text: 'Spotify', cls: 'bg-spotify/20 text-spotify border-spotify/35' };
+        if (song.sourceType === 'youtube' && song.youtubeId) return { text: 'YouTube', cls: 'bg-magenta/20 text-magenta border-magenta/35' };
+        if (song.sourceType === 'url' && song.directUrl) return { text: 'Audio', cls: 'bg-cyanx/20 text-cyanx border-cyanx/35' };
+        if (song.sourceType === 'local') {
+          return state.localBlobMap.has(song.id)
+            ? { text: 'Audio', cls: 'bg-cyanx/20 text-cyanx border-cyanx/35' }
+            : { text: 'Local (recarga)', cls: 'bg-amberx/20 text-amberx border-amberx/35' };
+        }
+        return { text: 'Demo', cls: 'bg-white/10 text-white/60 border-white/15' };
+      }
+
+      // -------------------------------------------------------------------
+      // SPOTIFY OAUTH 2.0 PKCE & WEB API (SIN BACKEND)
+      // -------------------------------------------------------------------
+      function getRedirectUri() {
+        return window.location.origin + window.location.pathname;
+      }
+
+      function generateRandomString(length = 64) {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+        const values = crypto.getRandomValues(new Uint8Array(length));
+        return Array.from(values, (v) => chars[v % chars.length]).join('');
+      }
+
+      async function sha256Base64Url(plain) {
+        const data = new TextEncoder().encode(plain);
+        const digest = await crypto.subtle.digest('SHA-256', data);
+        return btoa(String.fromCharCode(...new Uint8Array(digest)))
+          .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+      }
+
+      function loadSpotifyState() {
+        state.spotifyClientId = localStorage.getItem(STORAGE_SPOTIFY_CLIENT_ID) || '';
+        state.spotifyDeviceId = localStorage.getItem(STORAGE_SPOTIFY_DEVICE) || '';
+        try {
+          const raw = localStorage.getItem(STORAGE_SPOTIFY_TOKENS);
+          state.spotifyTokens = raw ? JSON.parse(raw) : null;
+        } catch {
+          state.spotifyTokens = null;
+        }
+        $('spotify-client-id').value = state.spotifyClientId;
+        $('spotify-redirect-uri').value = getRedirectUri();
+        if (window.location.protocol === 'file:' || window.self !== window.top) {
+          $('spotify-origin-warning').classList.remove('hidden');
+        }
+        updateSpotifyHeaderUI();
+      }
+
+      function updateSpotifyHeaderUI() {
+        const connected = Boolean(state.spotifyTokens && state.spotifyTokens.access_token);
+        const dot = $('spotify-status-dot');
+        const label = $('spotify-status-label');
+        if (connected) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-spotify shadow shadow-spotify/60 shrink-0';
+          label.textContent = 'Spotify OK';
+          $('spotify-logged-out-box').classList.add('hidden');
+          $('spotify-logged-in-box').classList.remove('hidden');
+          $('setup-spotify-banner').classList.add('hidden');
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-white/35 shrink-0';
+          label.textContent = 'Spotify';
+          $('spotify-logged-out-box').classList.remove('hidden');
+          $('spotify-logged-in-box').classList.add('hidden');
+          $('setup-spotify-banner').classList.remove('hidden');
+        }
+      }
+
+      async function startSpotifyLogin() {
+        const clientId = $('spotify-client-id').value.trim();
+        if (!clientId) {
+          showToast('Primero pega tu Client ID de Spotify for Developers.', 'warning');
+          return;
+        }
+        state.spotifyClientId = clientId;
+        localStorage.setItem(STORAGE_SPOTIFY_CLIENT_ID, clientId);
+
+        const verifier = generateRandomString(64);
+        const challenge = await sha256Base64Url(verifier);
+        // Guardar en localStorage y sessionStorage para no perderlo en móvil
+        localStorage.setItem(STORAGE_SPOTIFY_VERIFIER, verifier);
+        sessionStorage.setItem(STORAGE_SPOTIFY_VERIFIER, verifier);
+
+        const params = new URLSearchParams({
+          response_type: 'code',
+          client_id: clientId,
+          scope: SPOTIFY_SCOPES,
+          redirect_uri: getRedirectUri(),
+          code_challenge_method: 'S256',
+          code_challenge: challenge,
+        });
+        window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+      }
+
+      async function handleSpotifyCallback() {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code');
+        const err = params.get('error');
+        if (err) {
+          showToast(`Spotify rechazó el inicio de sesión (${err}).`, 'error');
+          window.history.replaceState({}, document.title, getRedirectUri());
+          return;
+        }
+        if (!code) return;
+
+        const verifier = localStorage.getItem(STORAGE_SPOTIFY_VERIFIER) || sessionStorage.getItem(STORAGE_SPOTIFY_VERIFIER);
+        const clientId = localStorage.getItem(STORAGE_SPOTIFY_CLIENT_ID) || state.spotifyClientId;
+        if (!verifier || !clientId) {
+          showToast('Falta code_verifier o Client ID para completar la conexión.', 'error');
+          window.history.replaceState({}, document.title, getRedirectUri());
+          return;
+        }
+
+        try {
+          const res = await fetch('https://accounts.spotify.com/api/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+              client_id: clientId,
+              grant_type: 'authorization_code',
+              code,
+              redirect_uri: getRedirectUri(),
+              code_verifier: verifier,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error_description || data.error || 'Error intercambiando token');
+
+          state.spotifyTokens = {
+            access_token: data.access_token,
+            refresh_token: data.refresh_token,
+            expires_at: Date.now() + (data.expires_in - 60) * 1000,
+          };
+          localStorage.setItem(STORAGE_SPOTIFY_TOKENS, JSON.stringify(state.spotifyTokens));
+          localStorage.removeItem(STORAGE_SPOTIFY_VERIFIER);
+          sessionStorage.removeItem(STORAGE_SPOTIFY_VERIFIER);
+          window.history.replaceState({}, document.title, getRedirectUri());
+          updateSpotifyHeaderUI();
+          showToast('¡Spotify Connect activado!', 'success');
+          await fetchSpotifyProfile();
+          await fetchSpotifyDevices();
+        } catch (e) {
+          showToast(`Error conectando Spotify: ${e.message}`, 'error');
+          window.history.replaceState({}, document.title, getRedirectUri());
+        }
+      }
+
+      async function getValidSpotifyToken() {
+        if (!state.spotifyTokens) return null;
+        if (Date.now() < state.spotifyTokens.expires_at) {
+          return state.spotifyTokens.access_token;
+        }
+        if (!state.spotifyTokens.refresh_token || !state.spotifyClientId) return null;
+
+        try {
+          const res = await fetch('https://accounts.spotify.com/api/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+              grant_type: 'refresh_token',
+              refresh_token: state.spotifyTokens.refresh_token,
+              client_id: state.spotifyClientId,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error('Sesión vencida');
+          state.spotifyTokens = {
+            access_token: data.access_token,
+            refresh_token: data.refresh_token || state.spotifyTokens.refresh_token,
+            expires_at: Date.now() + (data.expires_in - 60) * 1000,
+          };
+          localStorage.setItem(STORAGE_SPOTIFY_TOKENS, JSON.stringify(state.spotifyTokens));
+          return state.spotifyTokens.access_token;
+        } catch {
+          return null;
+        }
+      }
+
+      async function spotifyFetch(url, options = {}) {
+        const token = await getValidSpotifyToken();
+        if (!token) {
+          const err = new Error('Sesión de Spotify vencida.');
+          err.status = 401;
+          throw err;
+        }
+        const res = await fetch(url, {
+          ...options,
+          headers: {
+            Authorization: `Bearer ${token}`,
+            ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+            ...(options.headers || {}),
+          },
+        });
+        if (!res.ok) {
+          const err = new Error(`Error Spotify (${res.status})`);
+          err.status = res.status;
+          throw err;
+        }
+        return res;
+      }
+
+      async function fetchSpotifyProfile() {
+        try {
+          const res = await spotifyFetch('https://api.spotify.com/v1/me');
+          const me = await res.json();
+          state.spotifyUser = me;
+          $('spotify-user-name').textContent = me.display_name || me.id || 'Cuenta Spotify';
+        } catch {}
+      }
+
+      async function fetchSpotifyDevices() {
+        try {
+          const res = await spotifyFetch('https://api.spotify.com/v1/me/player/devices');
+          const data = await res.json();
+          state.spotifyDevices = data.devices || [];
+          const sel = $('spotify-device-select');
+          sel.innerHTML = '';
+          if (state.spotifyDevices.length === 0) {
+            sel.innerHTML = '<option value="">No hay dispositivos activos</option>';
+            return;
+          }
+          state.spotifyDevices.forEach((d) => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = `${d.name} (${d.type})${d.is_active ? ' • Activo' : ''}`;
+            sel.appendChild(opt);
+          });
+          if (state.spotifyDeviceId && state.spotifyDevices.some((d) => d.id === state.spotifyDeviceId)) {
+            sel.value = state.spotifyDeviceId;
+          } else {
+            const active = state.spotifyDevices.find((d) => d.is_active) || state.spotifyDevices[0];
+            state.spotifyDeviceId = active.id;
+            sel.value = active.id;
+            localStorage.setItem(STORAGE_SPOTIFY_DEVICE, active.id);
+          }
+        } catch {
+          showToast('No se pudieron obtener los dispositivos de Spotify.', 'warning');
+        }
+      }
+
+      async function spotifyPlayTrack(spotifyId, startSec = 0) {
+        const deviceParam = state.spotifyDeviceId ? `?device_id=${encodeURIComponent(state.spotifyDeviceId)}` : '';
+        await spotifyFetch(`https://api.spotify.com/v1/me/player/play${deviceParam}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            uris: [`spotify:track:${spotifyId}`],
+            position_ms: Math.max(0, Math.round((Number(startSec) || 0) * 1000)),
+          }),
+        });
+      }
+
+      async function spotifyPauseTrack() {
+        const deviceParam = state.spotifyDeviceId ? `?device_id=${encodeURIComponent(state.spotifyDeviceId)}` : '';
+        try {
+          await spotifyFetch(`https://api.spotify.com/v1/me/player/pause${deviceParam}`, { method: 'PUT' });
+        } catch (e) {
+          if (deviceParam) {
+            await spotifyFetch('https://api.spotify.com/v1/me/player/pause', { method: 'PUT' });
+          } else {
+            throw e;
+          }
+        }
+      }
+
+      function handleSpotifyPlaybackError(err, song) {
+        const status = err.status || 0;
+        const messages = {
+          401: 'Tu sesión de Spotify venció. Reconecta tu cuenta para usar Spotify Connect.',
+          403: 'Spotify bloqueó la reproducción (403). Verifica tener Premium y estar autorizado en User Management si tu app está en Development Mode.',
+          404: 'No hay ningún dispositivo activo de Spotify. Abre la app un segundo o usa el Modo DJ.',
+          429: 'Demasiadas solicitudes a Spotify. Espera unos segundos y vuelve a intentar.',
+        };
+        state.errorOccurred = true;
+        setVisualPlaying(false);
+        $('player-error-msg').textContent = messages[status] || 'No se pudo controlar Spotify. Prueba abrir la canción en Modo DJ.';
+        $('player-error-box').classList.remove('hidden');
+        $('btn-error-reconnect').classList.toggle('hidden', status !== 401);
+        $('btn-error-dj').classList.toggle('hidden', !(song && song.spotifyId));
+        $('btn-error-dj').onclick = () => window.open(`https://open.spotify.com/track/${song.spotifyId}`, '_blank', 'noopener');
+      }
+
+      // Eventos modal Spotify
+      function openSpotifyModal() {
+        $('spotify-modal').classList.remove('hidden');
+        $('spotify-modal').classList.add('flex');
+        if (state.spotifyTokens) fetchSpotifyDevices();
+      }
+      function closeSpotifyModal() {
+        $('spotify-modal').classList.add('hidden');
+        $('spotify-modal').classList.remove('flex');
+      }
+      $('btn-open-spotify-modal').addEventListener('click', openSpotifyModal);
+      $('btn-setup-connect-spotify').addEventListener('click', openSpotifyModal);
+      $('btn-switch-device-quick').addEventListener('click', openSpotifyModal);
+      $('btn-close-spotify-modal').addEventListener('click', closeSpotifyModal);
+      $('btn-copy-redirect').addEventListener('click', () => copyTextSafe(getRedirectUri()));
+      $('btn-save-client-id').addEventListener('click', () => {
+        state.spotifyClientId = $('spotify-client-id').value.trim();
+        localStorage.setItem(STORAGE_SPOTIFY_CLIENT_ID, state.spotifyClientId);
+        showToast('Client ID guardado.', 'success');
+      });
+      $('btn-spotify-login').addEventListener('click', startSpotifyLogin);
+      $('btn-spotify-logout').addEventListener('click', () => {
+        state.spotifyTokens = null;
+        state.spotifyUser = null;
+        localStorage.removeItem(STORAGE_SPOTIFY_TOKENS);
+        updateSpotifyHeaderUI();
+        showToast('Sesión de Spotify cerrada.', 'info');
+      });
+      $('btn-refresh-devices').addEventListener('click', fetchSpotifyDevices);
+      $('spotify-device-select').addEventListener('change', (e) => {
+        state.spotifyDeviceId = e.target.value;
+        localStorage.setItem(STORAGE_SPOTIFY_DEVICE, state.spotifyDeviceId);
+        showToast('Dispositivo actualizado.', 'success');
+      });
+      $('btn-error-reconnect').addEventListener('click', openSpotifyModal);
+
+      // -------------------------------------------------------------------
+      // PERSISTENCIA DE CANCIONES
+      // -------------------------------------------------------------------
+      function loadSongs() {
+        try {
+          const saved = localStorage.getItem(STORAGE_SONGS_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              state.songs = parsed.map(normalizeSong);
+              return;
+            }
+          }
+        } catch {}
+        state.songs = JSON.parse(JSON.stringify(DEFAULT_SONGS));
+        saveSongs();
+      }
+
+      // Compatibilidad hacia atrás con exportaciones previas (type, url, videoId, startSec, spotifyId)
+      function normalizeSong(x) {
+        const sourceType = x.sourceType || x.type || (x.spotifyId ? 'spotify' : x.youtubeId || x.videoId ? 'youtube' : x.directUrl ? 'url' : 'none');
+        const rawUrl = x.spotifyUrl || x.youtubeUrl || x.directUrl || x.url || '';
+        const spotifyId = x.spotifyId || (sourceType === 'spotify' ? extractSpotifyTrackId(rawUrl) : '');
+        const ytInfo = sourceType === 'youtube' ? extractYouTubeInfo(x.youtubeUrl || rawUrl || x.videoId) : { videoId: '', start: 0 };
+        return {
+          id: x.id || uid(),
+          title: String(x.title || 'Sin título').trim(),
+          artist: String(x.artist || 'Desconocido').trim(),
+          year: parseInt(x.year, 10) || 2000,
+          start: parseInt(x.start ?? x.startSec ?? ytInfo.start, 10) || 0,
+          sourceType,
+          spotifyId,
+          spotifyUrl: x.spotifyUrl || (sourceType === 'spotify' && spotifyId ? `https://open.spotify.com/track/${spotifyId}` : ''),
+          youtubeUrl: x.youtubeUrl || (sourceType === 'youtube' ? rawUrl : ''),
+          youtubeId: x.youtubeId || x.videoId || ytInfo.videoId || '',
+          directUrl: x.directUrl || (sourceType === 'url' ? rawUrl : ''),
+        };
+      }
+
+      function saveSongs() {
+        try {
+          localStorage.setItem(STORAGE_SONGS_KEY, JSON.stringify(state.songs));
+        } catch {}
+        updateDeckCounts();
+      }
+
+      function updateDeckCounts() {
+        const total = state.songs.length;
+        const ready = state.songs.filter(isSongAudioReady).length;
+        $('count-all-deck').textContent = total;
+        $('count-ready-deck').textContent = ready;
+        $('songs-total-count').textContent = total;
+        $('songs-ready-count').textContent = ready;
+      }
+
+      // -------------------------------------------------------------------
+      // REPRODUCTOR UNIFICADO (Spotify Connect / Modo DJ / YouTube / HTML5)
+      // -------------------------------------------------------------------
+      const html5Audio = $('html5-audio');
+
+      window.onYouTubeIframeAPIReady = () => {
+        try {
+          state.ytPlayer = new YT.Player('yt-player', {
+            height: '220', width: '220', videoId: '',
+            playerVars: { autoplay: 0, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, rel: 0, playsinline: 1 },
+            events: {
+              onReady: () => { state.ytReady = true; },
+              onStateChange: (event) => {
+                if (event.data === YT.PlayerState.PLAYING) setVisualPlaying(true);
+                if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) setVisualPlaying(false);
+              },
+            },
+          });
+        } catch {}
+      };
+      (function injectYTScript() {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+      })();
+
+      html5Audio.addEventListener('play', () => setVisualPlaying(true));
+      html5Audio.addEventListener('pause', () => setVisualPlaying(false));
+      html5Audio.addEventListener('ended', () => setVisualPlaying(false));
+
+      function stopAllAudio() {
+        state.isDemoSimulating = false;
+        html5Audio.pause();
+        if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.pauseVideo === 'function') {
+          try { state.ytPlayer.pauseVideo(); } catch {}
+        }
+        if (state.spotifyTokens && state.isPlaying && state.currentSong && state.currentSong.sourceType === 'spotify') {
+          spotifyPauseTrack().catch(() => {});
+        }
+        setVisualPlaying(false);
+      }
+
+      function setVisualPlaying(playing) {
+        state.isPlaying = playing;
+        $('vinyl-el').classList.toggle('vinyl-spinning', playing);
+        $('eq-container').classList.toggle('eq-active', playing);
+        if (playing) {
+          $('play-icon').textContent = '⏸';
+          $('play-label').textContent = 'Pausar';
+          $('player-status-text').textContent = state.isDemoSimulating ? 'Simulando reproducción (demo)...' : 'Reproduciendo sin spoilers...';
+        } else {
+          const song = state.currentSong;
+          const useDJ = song && song.sourceType === 'spotify' && !(state.spotifyTokens && state.spotifyTokens.access_token);
+          $('play-icon').textContent = useDJ ? '🎧' : '▶';
+          $('play-label').textContent = useDJ ? 'Abrir en Spotify (Modo DJ)' : 'Reproducir';
+          if (state.inGame && !state.errorOccurred) {
+            $('player-status-text').textContent = useDJ ? 'Modo DJ listo — toca para abrir Spotify' : 'En pausa — pulsa Reproducir';
+          }
+        }
+      }
+
+      function loadCurrentSongAudio(song) {
+        stopAllAudio();
+        state.errorOccurred = false;
+        $('player-error-box').classList.add('hidden');
+        $('player-demo-box').classList.add('hidden');
+        $('player-dj-box').classList.add('hidden');
+        $('spotify-dj-actions').classList.add('hidden');
+        $('btn-secondary-action').classList.remove('hidden');
+
+        if (!song) return;
+        const startSec = Number(song.start) || 0;
+
+        if (song.sourceType === 'spotify' && song.spotifyId) {
+          const connected = Boolean(state.spotifyTokens && state.spotifyTokens.access_token);
+          $('mystery-source-badge').textContent = connected ? '🎧 Spotify Connect' : '🎧 Spotify (Modo DJ)';
+          $('spotify-dj-actions').classList.remove('hidden');
+          $('btn-secondary-action').textContent = 'Abrir en Spotify ↗';
+          if (!connected) {
+            $('player-dj-box').classList.remove('hidden');
+          }
+          setVisualPlaying(false);
+        } else if (song.sourceType === 'youtube' && song.youtubeId) {
+          $('mystery-source-badge').textContent = '▶ YouTube (oculto)';
+          $('btn-secondary-action').textContent = '+15s ⏭';
+          if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.cueVideoById === 'function') {
+            try { state.ytPlayer.cueVideoById({ videoId: song.youtubeId, startSeconds: startSec }); } catch {}
+          }
+          setVisualPlaying(false);
+        } else if (song.sourceType === 'local' && state.localBlobMap.has(song.id)) {
+          $('mystery-source-badge').textContent = '💾 Audio local';
+          $('btn-secondary-action').textContent = '+15s ⏭';
+          html5Audio.src = state.localBlobMap.get(song.id);
+          html5Audio.currentTime = startSec;
+          setVisualPlaying(false);
+        } else if (song.sourceType === 'url' && song.directUrl) {
+          $('mystery-source-badge').textContent = '🌐 Audio directo';
+          $('btn-secondary-action').textContent = '+15s ⏭';
+          html5Audio.src = song.directUrl;
+          html5Audio.currentTime = startSec;
+          setVisualPlaying(false);
+        } else {
+          $('mystery-source-badge').textContent = '✨ Demo';
+          $('btn-secondary-action').classList.add('hidden');
+          $('player-demo-box').classList.remove('hidden');
+          $('player-status-text').textContent = 'Sin audio configurado (modo demo)';
+        }
+      }
+
+      async function togglePlayPause() {
+        const song = state.currentSong;
+        if (!song || state.revealed) return;
+
+        if (song.sourceType === 'spotify' && song.spotifyId) {
+          const connected = Boolean(state.spotifyTokens && state.spotifyTokens.access_token);
+          if (!connected) {
+            window.open(`https://open.spotify.com/track/${song.spotifyId}`, '_blank', 'noopener');
+            setVisualPlaying(true);
+            return;
+          }
+          try {
+            if (state.isPlaying) {
+              await spotifyPauseTrack();
+              setVisualPlaying(false);
+            } else {
+              $('player-error-box').classList.add('hidden');
+              await spotifyPlayTrack(song.spotifyId, song.start || 0);
+              setVisualPlaying(true);
+            }
+          } catch (err) {
+            handleSpotifyPlaybackError(err, song);
+          }
+          return;
+        }
+
+        if (!isSongAudioReady(song)) {
+          state.isDemoSimulating = !state.isDemoSimulating;
+          setVisualPlaying(state.isDemoSimulating);
+          return;
+        }
+
+        if (song.sourceType === 'youtube') {
+          if (!state.ytReady || !state.ytPlayer) {
+            showToast('Cargando reproductor de YouTube...', 'warning');
+            return;
+          }
+          if (state.isPlaying) state.ytPlayer.pauseVideo();
+          else state.ytPlayer.playVideo();
+        } else {
+          if (html5Audio.paused) html5Audio.play().catch(() => showToast('No se pudo reproducir el audio.', 'error'));
+          else html5Audio.pause();
+        }
+      }
+
+      async function restartClip() {
+        const song = state.currentSong;
+        if (!song) return;
+        const startSec = Number(song.start) || 0;
+        if (song.sourceType === 'spotify' && song.spotifyId) {
+          if (state.spotifyTokens && state.spotifyTokens.access_token) {
+            try {
+              await spotifyPlayTrack(song.spotifyId, startSec);
+              setVisualPlaying(true);
+            } catch (err) {
+              handleSpotifyPlaybackError(err, song);
+            }
+          } else {
+            window.open(`https://open.spotify.com/track/${song.spotifyId}`, '_blank', 'noopener');
+          }
+          return;
+        }
+        if (!isSongAudioReady(song)) {
+          state.isDemoSimulating = true;
+          setVisualPlaying(true);
+          return;
+        }
+        if (song.sourceType === 'youtube' && state.ytReady && state.ytPlayer) {
+          state.ytPlayer.seekTo(startSec, true);
+          state.ytPlayer.playVideo();
+        } else {
+          html5Audio.currentTime = startSec;
+          html5Audio.play().catch(() => {});
+        }
+      }
+
+      $('btn-secondary-action').addEventListener('click', () => {
+        const song = state.currentSong;
+        if (!song) return;
+        if (song.sourceType === 'spotify' && song.spotifyId) {
+          window.open(`https://open.spotify.com/track/${song.spotifyId}`, '_blank', 'noopener');
+          return;
+        }
+        if (song.sourceType === 'youtube' && state.ytReady && state.ytPlayer) {
+          const cur = typeof state.ytPlayer.getCurrentTime === 'function' ? state.ytPlayer.getCurrentTime() : 0;
+          state.ytPlayer.seekTo(cur + 15, true);
+        } else if (isSongAudioReady(song)) {
+          html5Audio.currentTime = (html5Audio.currentTime || 0) + 15;
+        }
+      });
+
+      $('btn-copy-spotify-uri').addEventListener('click', () => {
+        if (state.currentSong && state.currentSong.spotifyId) {
+          copyTextSafe(`spotify:track:${state.currentSong.spotifyId}`);
+        }
+      });
+
+      $('btn-safe-tip').addEventListener('click', () => {
+        openModal({
+          title: '🔕 Modo seguro sin spoilers',
+          message: 'En tu celular, activa "No molestar" o desactiva temporalmente las notificaciones multimedia de Spotify para que el título y la portada no aparezcan en la barra superior ni en la pantalla de bloqueo al pasar el teléfono.',
+          confirmText: 'Entendido',
+          cancelText: 'Cerrar',
+        });
+      });
+
+      // -------------------------------------------------------------------
+      // NAVEGACIÓN DE PESTAÑAS
+      // -------------------------------------------------------------------
+      function switchTab(tabName) {
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = `nav-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer ${
+            active
+              ? 'bg-gradient-to-r from-magenta to-cyanx text-night shadow'
+              : 'text-white/70 hover:text-white hover:bg-white/5'
+          }`;
+        });
+        $('tab-play').classList.toggle('hidden', tabName !== 'play');
+        $('tab-songs').classList.toggle('hidden', tabName !== 'songs');
+        $('tab-rules').classList.toggle('hidden', tabName !== 'rules');
+        if (tabName === 'songs') renderSongsList();
+        if (tabName === 'play') updateDeckCounts();
+      }
+      document.querySelectorAll('.nav-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      // -------------------------------------------------------------------
+      // SETUP Y LÓGICA DEL JUEGO
+      // -------------------------------------------------------------------
+      function renderSetupPlayers() {
+        const container = $('setup-players-list');
+        container.innerHTML = '';
+        state.setupPlayers.forEach((name, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2';
+          row.innerHTML = `
+            <input type="text" value="${escapeHtml(name)}" data-pidx="${idx}" maxlength="20"
+              class="setup-player-input flex-1 px-3 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:border-cyanx focus:outline-none text-sm text-white" />
+            ${state.setupPlayers.length > 1 ? `<button data-remove-p="${idx}" class="w-10 h-10 rounded-xl bg-magenta/15 hover:bg-magenta/30 border border-magenta/30 text-magenta text-base font-bold cursor-pointer">×</button>` : ''}
+          `;
+          container.appendChild(row);
+        });
+        container.querySelectorAll('.setup-player-input').forEach((inp) => {
+          inp.addEventListener('input', (e) => { state.setupPlayers[parseInt(e.target.dataset.pidx, 10)] = e.target.value; });
+        });
+        container.querySelectorAll('[data-remove-p]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.setupPlayers.splice(parseInt(btn.dataset.removeP, 10), 1);
+            renderSetupPlayers();
+          });
+        });
+      }
+
+      function updateGoalButtons() {
+        document.querySelectorAll('.goal-btn').forEach((btn) => {
+          const active = parseInt(btn.dataset.goal, 10) === state.goal;
+          btn.className = `goal-btn py-3 rounded-xl text-sm font-bold border transition cursor-pointer ${
+            active ? 'bg-cyanx text-night border-cyanx shadow shadow-cyanx/30' : 'bg-white/5 text-white/80 border-white/15 hover:bg-white/10'
+          }`;
+        });
+      }
+
+      $('btn-add-player').addEventListener('click', () => {
+        if (state.setupPlayers.length >= 6) return showToast('Máximo 6 jugadores.', 'warning');
+        state.setupPlayers.push(`Jugador ${state.setupPlayers.length + 1}`);
+        renderSetupPlayers();
+      });
+      document.querySelectorAll('.goal-btn').forEach((btn) => btn.addEventListener('click', () => { state.goal = parseInt(btn.dataset.goal, 10); updateGoalButtons(); }));
+      document.querySelectorAll('input[name="deck-filter"]').forEach((r) => r.addEventListener('change', (e) => { state.deckFilter = e.target.value; }));
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function drawNextSong() {
+        const unused = state.deckPool.filter((s) => !state.usedIds.has(s.id));
+        if (unused.length === 0) return null;
+        const song = unused[Math.floor(Math.random() * unused.length)];
+        state.usedIds.add(song.id);
+        return song;
+      }
+
+      function startGame() {
+        state.useTokens = $('toggle-tokens').checked;
+        const pool = state.deckFilter === 'ready' ? state.songs.filter(isSongAudioReady) : [...state.songs];
+        if (pool.length < state.setupPlayers.length + 1) {
+          showToast(`Necesitas al menos ${state.setupPlayers.length + 1} canciones en el mazo.`, 'error');
+          return;
+        }
+        state.deckPool = shuffle(pool);
+        state.usedIds = new Set();
+        state.players = state.setupPlayers.map((name, i) => {
+          const anchor = drawNextSong();
+          return { id: `p-${i}`, name: (name || `Jugador ${i + 1}`).trim(), tokens: state.useTokens ? 2 : 0, timeline: anchor ? [anchor] : [] };
+        });
+        state.activePlayerIndex = 0;
+        state.round = 1;
+        state.stealPlayerIndex = null;
+        state.revealed = false;
+        state.inGame = true;
+
+        $('setup-view').classList.add('hidden');
+        $('victory-view').classList.add('hidden');
+        $('game-view').classList.remove('hidden');
+        $('guess-bonus-wrapper').classList.toggle('hidden', !state.useTokens);
+        $('btn-swap-song').classList.toggle('hidden', !state.useTokens);
+        $('btn-redeem-card').classList.toggle('hidden', !state.useTokens);
+
+        nextTurnCard();
+      }
+
+      function nextTurnCard() {
+        state.revealed = false;
+        state.stealPlayerIndex = null;
+        $('steal-active-badge').classList.add('hidden');
+        $('chk-bonus-guess').checked = false;
+        $('mystery-flip-card').classList.remove('is-flipped');
+
+        const song = drawNextSong();
+        if (!song) {
+          openModal({
+            title: 'Se acabó el mazo',
+            message: 'Ya salieron todas las canciones. ¿Recargamos el mazo para seguir jugando?',
+            confirmText: 'Recargar mazo',
+            onConfirm: () => {
+              state.usedIds = new Set();
+              state.currentSong = drawNextSong();
+              renderGameHUD();
+              loadCurrentSongAudio(state.currentSong);
+            },
+          });
+          return;
+        }
+        state.currentSong = song;
+        renderGameHUD();
+        loadCurrentSongAudio(song);
+      }
+
+      function getTargetPlayer() {
+        return state.players[state.stealPlayerIndex !== null ? state.stealPlayerIndex : state.activePlayerIndex];
+      }
+
+      function renderGameHUD() {
+        const activeP = state.players[state.activePlayerIndex];
+        const targetP = getTargetPlayer();
+        $('round-badge').textContent = `Ronda ${state.round}`;
+        $('hud-goal').textContent = state.goal;
+        $('hud-remaining').textContent = Math.max(0, state.deckPool.length - state.usedIds.size);
+        $('turn-player-chip').textContent = `Turno: ${activeP.name}`;
+        $('timeline-owner-name').textContent = targetP.name + (state.stealPlayerIndex !== null ? ' (Robo)' : '');
+        $('timeline-count-badge').textContent = `${targetP.timeline.length} / ${state.goal}`;
+        $('btn-open-steal').classList.toggle('hidden', state.players.length < 2);
+
+        const sb = $('scoreboard');
+        sb.innerHTML = '';
+        state.players.forEach((p, idx) => {
+          const isActive = idx === state.activePlayerIndex;
+          const chip = document.createElement('div');
+          chip.className = `shrink-0 px-3 py-2 rounded-2xl border transition ${isActive ? 'bg-magenta/15 border-magenta/60 shadow shadow-magenta/20' : 'bg-white/[0.03] border-white/10'}`;
+          chip.innerHTML = `
+            <div class="text-xs font-bold ${isActive ? 'text-white' : 'text-white/80'}">${escapeHtml(p.name)}</div>
+            <div class="text-[11px] text-white/60 flex items-center gap-2">
+              <span><strong class="text-cyanx">${p.timeline.length}</strong>/${state.goal}</span>
+              ${state.useTokens ? `<span class="text-amberx font-semibold">${p.tokens} ★</span>` : ''}
+            </div>
+          `;
+          sb.appendChild(chip);
+        });
+
+        const tc = $('timeline-container');
+        tc.innerHTML = '';
+        const tl = [...targetP.timeline].sort((a, b) => a.year - b.year);
+        targetP.timeline = tl;
+
+        const makeSlot = (slotIdx, label) => {
+          const btn = document.createElement('button');
+          btn.disabled = state.revealed;
+          btn.className = 'shrink-0 w-28 sm:w-32 min-h-[144px] rounded-2xl border-2 border-dashed border-cyanx/40 hover:border-magenta hover:bg-magenta/10 bg-cyanx/[0.04] flex flex-col items-center justify-center p-2 text-center transition cursor-pointer disabled:opacity-35';
+          btn.innerHTML = `<span class="text-xl text-cyanx mb-1">+</span><span class="text-[11px] font-bold text-white leading-tight">Colocar aquí</span><span class="text-[10px] text-white/60 mt-1 leading-tight">${label}</span>`;
+          btn.addEventListener('click', () => placeCardAt(slotIdx));
+          return btn;
+        };
+
+        if (tl.length === 0) {
+          tc.appendChild(makeSlot(0, 'Primera carta'));
+          return;
+        }
+        tc.appendChild(makeSlot(0, `Antes de ${tl[0].year}`));
+        tl.forEach((song, i) => {
+          const card = document.createElement('div');
+          card.className = 'shrink-0 w-32 sm:w-36 rounded-2xl bg-gradient-to-b from-white/[0.08] to-white/[0.02] border border-white/15 p-3 flex flex-col justify-between text-center';
+          card.innerHTML = `
+            <div class="font-display font-bold text-3xl text-cyanx leading-none">${song.year}</div>
+            <div class="mt-2">
+              <div class="text-xs font-bold text-white line-clamp-2 leading-tight">${escapeHtml(song.title)}</div>
+              <div class="text-[11px] text-white/55 line-clamp-1 mt-0.5">${escapeHtml(song.artist)}</div>
+            </div>
+          `;
+          tc.appendChild(card);
+          const next = tl[i + 1];
+          tc.appendChild(makeSlot(i + 1, next ? `Entre ${song.year} y ${next.year}` : `Después de ${song.year}`));
+        });
+      }
+
+      function placeCardAt(slotIdx) {
+        if (state.revealed || !state.currentSong) return;
+        stopAllAudio();
+
+        const targetP = getTargetPlayer();
+        const tl = targetP.timeline;
+        const song = state.currentSong;
+        const year = Number(song.year);
+        const leftYear = slotIdx > 0 ? Number(tl[slotIdx - 1].year) : -Infinity;
+        const rightYear = slotIdx < tl.length ? Number(tl[slotIdx].year) : Infinity;
+
+        const isCorrect = year >= leftYear && year <= rightYear;
+        const bonusChecked = state.useTokens && $('chk-bonus-guess').checked;
+        if (isCorrect) {
+          tl.splice(slotIdx, 0, song);
+          if (bonusChecked) targetP.tokens += 1;
+        }
+
+        state.revealed = true;
+        $('reveal-artist').textContent = song.artist;
+        $('reveal-year').textContent = song.year;
+        $('reveal-title').textContent = song.title;
+
+        const badge = $('reveal-result-badge');
+        const tokenBadge = $('reveal-token-badge');
+        const face = $('reveal-face');
+
+        if (isCorrect) {
+          badge.textContent = `¡Correcto! +1 para ${targetP.name}`;
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+          face.classList.remove('border-magenta/50');
+          face.classList.add('border-emerald-400/60');
+          tokenBadge.classList.toggle('hidden', !bonusChecked);
+          $('reveal-detail-text').textContent = bonusChecked ? '¡Doble mérito por adivinar artista y título!' : 'Excelente oído cronológico.';
+        } else {
+          badge.textContent = '¡Incorrecto!';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-magenta/20 text-magenta border border-magenta/40';
+          face.classList.remove('border-emerald-400/60');
+          face.classList.add('border-magenta/50');
+          tokenBadge.classList.add('hidden');
+          $('reveal-detail-text').textContent = `Iba en otro lugar de la línea del tiempo de ${targetP.name}.`;
+        }
+
+        const spLink = $('reveal-spotify-link');
+        if (song.spotifyId) {
+          spLink.href = `https://open.spotify.com/track/${song.spotifyId}`;
+          spLink.classList.remove('hidden');
+          spLink.classList.add('flex');
+        } else {
+          spLink.classList.add('hidden');
+          spLink.classList.remove('flex');
+        }
+
+        $('mystery-flip-card').classList.add('is-flipped');
+        renderGameHUD();
+
+        if (targetP.timeline.length >= state.goal) {
+          $('btn-next-turn').textContent = '🏆 Ver ganador';
+          $('btn-next-turn').onclick = () => showVictory(targetP);
+        } else {
+          $('btn-next-turn').textContent = 'Siguiente turno →';
+          $('btn-next-turn').onclick = () => {
+            state.activePlayerIndex = (state.activePlayerIndex + 1) % state.players.length;
+            if (state.activePlayerIndex === 0) state.round += 1;
+            nextTurnCard();
+          };
+        }
+      }
+
+      $('btn-play-pause').addEventListener('click', togglePlayPause);
+      $('btn-restart-clip').addEventListener('click', restartClip);
+      $('btn-skip-error').addEventListener('click', () => { showToast('Canción saltada.', 'info'); nextTurnCard(); });
+      $('btn-go-add-audio').addEventListener('click', () => switchTab('songs'));
+
+      $('btn-swap-song').addEventListener('click', () => {
+        const activeP = state.players[state.activePlayerIndex];
+        if (state.useTokens && !state.errorOccurred) {
+          if (activeP.tokens < 1) return showToast('Necesitas 1 ficha (★) para cambiar canción.', 'warning');
+          activeP.tokens -= 1;
+        }
+        showToast('Cambiando canción...', 'info');
+        nextTurnCard();
+      });
+
+      $('btn-redeem-card').addEventListener('click', () => {
+        const activeP = state.players[state.activePlayerIndex];
+        if (activeP.tokens < 3) return showToast('Necesitas 3 fichas (★) para canjear una carta directa.', 'warning');
+        const bonusSong = drawNextSong();
+        if (!bonusSong) return showToast('No quedan canciones en el mazo.', 'warning');
+        activeP.tokens -= 3;
+        activeP.timeline.push(bonusSong);
+        showToast(`¡${activeP.name} canjeó 3 ★ por "${bonusSong.title}" (${bonusSong.year})!`, 'success');
+        renderGameHUD();
+        if (activeP.timeline.length >= state.goal) showVictory(activeP);
+      });
+
+      $('btn-open-steal').addEventListener('click', () => {
+        const options = state.players
+          .map((p, idx) => idx === state.activePlayerIndex ? '' : `<option value="${idx}">${escapeHtml(p.name)} (${p.tokens} ★)</option>`)
+          .join('');
+        openModal({
+          title: '⚡ Robo de otro jugador',
+          message: 'Elige quién grita "¡Hitster!" para colocar esta canción en su línea del tiempo:',
+          extraHTML: `<select id="steal-select" class="w-full px-3 py-2.5 rounded-xl bg-[#1a1d35] border border-white/20 text-sm text-white">${options}</select>`,
+          confirmText: 'Activar robo',
+          onConfirm: (extra) => {
+            const sel = extra.querySelector('#steal-select');
+            if (sel) {
+              state.stealPlayerIndex = parseInt(sel.value, 10);
+              $('steal-active-badge').textContent = `⚡ Robo: ${state.players[state.stealPlayerIndex].name}`;
+              $('steal-active-badge').classList.remove('hidden');
+              renderGameHUD();
+            }
+          },
+        });
+      });
+
+      $('btn-open-reset').addEventListener('click', () => {
+        openModal({
+          title: 'Volver a configuración',
+          message: '¿Deseas terminar la partida actual y volver al inicio?',
+          confirmText: 'Reiniciar',
+          onConfirm: () => {
+            stopAllAudio();
+            state.inGame = false;
+            $('game-view').classList.add('hidden');
+            $('victory-view').classList.add('hidden');
+            $('setup-view').classList.remove('hidden');
+          },
+        });
+      });
+
+      $('btn-start-game').addEventListener('click', startGame);
+
+      function showVictory(winner) {
+        stopAllAudio();
+        $('game-view').classList.add('hidden');
+        $('victory-view').classList.remove('hidden');
+        $('winner-name').textContent = winner.name;
+        const sorted = [...state.players].sort((a, b) => b.timeline.length - a.timeline.length || b.tokens - a.tokens);
+        $('victory-standings').innerHTML = sorted.map((p, i) => `
+          <div class="flex items-center justify-between px-4 py-3 rounded-2xl ${i === 0 ? 'bg-amberx/15 border border-amberx/40' : 'bg-white/5 border border-white/10'}">
+            <div class="flex items-center gap-3">
+              <span class="font-display font-bold text-lg ${i === 0 ? 'text-amberx' : 'text-white/50'}">#${i + 1}</span>
+              <span class="font-semibold text-white">${escapeHtml(p.name)}</span>
+            </div>
+            <div class="text-xs sm:text-sm text-white/80 flex items-center gap-3">
+              <span><strong class="text-cyanx">${p.timeline.length}</strong> cartas</span>
+              ${state.useTokens ? `<span class="text-amberx">${p.tokens} ★</span>` : ''}
+            </div>
+          </div>
+        `).join('');
+        launchConfetti();
+      }
+      $('btn-play-again').addEventListener('click', () => {
+        $('victory-view').classList.add('hidden');
+        $('setup-view').classList.remove('hidden');
+      });
+
+      function launchConfetti() {
+        const canvas = $('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.classList.remove('hidden');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const palette = ['#ff2e93', '#00e5ff', '#ffb800', '#1DB954', '#ffffff'];
+        const particles = Array.from({ length: 120 }, () => ({
+          x: Math.random() * canvas.width, y: -20 - Math.random() * 180,
+          w: 6 + Math.random() * 6, h: 8 + Math.random() * 7,
+          vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI, vrot: (Math.random() - 0.5) * 0.2,
+          color: palette[Math.floor(Math.random() * palette.length)],
+        }));
+        let frames = 0;
+        function tick() {
+          frames++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles.forEach((p) => {
+            p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+            ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          if (frames < 200) requestAnimationFrame(tick);
+          else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add('hidden'); }
+        }
+        tick();
+      }
+
+      // -------------------------------------------------------------------
+      // EDITOR "MIS CANCIONES"
+      // -------------------------------------------------------------------
+      function updateSourceFieldsUI() {
+        const type = $('input-source-type').value;
+        $('source-local-box').classList.toggle('hidden', type !== 'local');
+        $('source-link-box').classList.toggle('hidden', type === 'local' || type === 'none');
+        const label = $('source-link-label');
+        const input = $('input-media-url');
+        if (type === 'spotify') {
+          label.textContent = 'Enlace o ID de Spotify (detecta Spotify o YouTube automáticamente)';
+          input.placeholder = 'https://open.spotify.com/track/... o spotify:track:...';
+        } else if (type === 'youtube') {
+          label.textContent = 'Enlace o ID de YouTube (detecta ?t= automático)';
+          input.placeholder = 'https://www.youtube.com/watch?v=...';
+        } else if (type === 'url') {
+          label.textContent = 'URL directa de audio (.mp3, .m4a, .ogg)';
+          input.placeholder = 'https://ejemplo.com/cancion.mp3';
+        }
+      }
+      $('input-source-type').addEventListener('change', updateSourceFieldsUI);
+
+      // Detección automática al pegar enlace de Spotify o YouTube
+      $('input-media-url').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (/open\.spotify\.com|spotify:track:/i.test(val)) {
+          if ($('input-source-type').value !== 'spotify') {
+            $('input-source-type').value = 'spotify';
+            updateSourceFieldsUI();
+          }
+        } else if (/youtube\.com|youtu\.be/i.test(val)) {
+          if ($('input-source-type').value !== 'youtube') {
+            $('input-source-type').value = 'youtube';
+            updateSourceFieldsUI();
+          }
+          const info = extractYouTubeInfo(val);
+          if (info.start > 0 && Number($('input-start').value) === 0) {
+            $('input-start').value = info.start;
+          }
+        }
+      });
+
+      function resetSongForm() {
+        $('song-form').reset();
+        $('song-edit-id').value = '';
+        $('input-start').value = 0;
+        $('input-source-type').value = 'spotify';
+        $('song-form-title').textContent = 'Agregar nueva canción';
+        $('btn-save-song').textContent = '+ Guardar canción';
+        $('btn-cancel-edit').classList.add('hidden');
+        updateSourceFieldsUI();
+      }
+      $('btn-cancel-edit').addEventListener('click', resetSongForm);
+
+      $('song-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = $('song-edit-id').value;
+        const title = $('input-title').value.trim();
+        const artist = $('input-artist').value.trim();
+        const year = parseInt($('input-year').value, 10);
+        let start = Math.max(0, parseInt($('input-start').value, 10) || 0);
+        const sourceType = $('input-source-type').value;
+        const rawUrl = $('input-media-url').value.trim();
+
+        let spotifyId = '', spotifyUrl = '', youtubeUrl = '', youtubeId = '', directUrl = '';
+
+        if (sourceType === 'spotify') {
+          spotifyId = extractSpotifyTrackId(rawUrl);
+          if (!spotifyId) return showToast('Pega un enlace o ID válido de Spotify (22 caracteres).', 'error');
+          spotifyUrl = `https://open.spotify.com/track/${spotifyId}`;
+        } else if (sourceType === 'youtube') {
+          const info = extractYouTubeInfo(rawUrl);
+          if (!info.videoId) return showToast('Pega un enlace o ID válido de YouTube.', 'error');
+          youtubeUrl = rawUrl;
+          youtubeId = info.videoId;
+          if (start === 0 && info.start > 0) start = info.start;
+        } else if (sourceType === 'url') {
+          if (!rawUrl) return showToast('Ingresa una URL directa de audio.', 'error');
+          directUrl = rawUrl;
+        }
+
+        const id = editId || uid();
+        const localFile = $('input-local-file').files[0];
+        if (sourceType === 'local' && localFile) {
+          state.localBlobMap.set(id, URL.createObjectURL(localFile));
+        }
+
+        const songObj = { id, title, artist, year, start, sourceType, spotifyId, spotifyUrl, youtubeUrl, youtubeId, directUrl };
+        if (editId) {
+          const idx = state.songs.findIndex((s) => s.id === editId);
+          if (idx !== -1) state.songs[idx] = songObj;
+          showToast('Canción actualizada.', 'success');
+        } else {
+          state.songs.unshift(songObj);
+          showToast('Canción guardada.', 'success');
+        }
+        saveSongs();
+        resetSongForm();
+        renderSongsList();
+      });
+
+      // Carga rápida desde texto: Título | Artista | Año | Link | Inicio
+      $('btn-bulk-text-add').addEventListener('click', () => {
+        const text = $('bulk-text-input').value.trim();
+        if (!text) return showToast('Pega al menos una línea de texto.', 'warning');
+        const lines = text.split(/\r?\n/).filter((l) => l.trim());
+        let added = 0;
+        lines.forEach((line) => {
+          const [titulo, artista, anio, link, inicio] = line.split('|').map((x) => (x || '').trim());
+          if (!titulo || !artista || !anio) return;
+          const spId = extractSpotifyTrackId(link);
+          const ytInfo = !spId ? extractYouTubeInfo(link) : { videoId: '', start: 0 };
+          let sourceType = 'none';
+          if (spId) sourceType = 'spotify';
+          else if (ytInfo.videoId) sourceType = 'youtube';
+          else if (/^https?:\/\//i.test(link)) sourceType = 'url';
+          state.songs.unshift({
+            id: uid(),
+            title: titulo, artist: artista, year: parseInt(anio, 10) || 2000,
+            start: parseInt(inicio, 10) || ytInfo.start || 0,
+            sourceType,
+            spotifyId: spId,
+            spotifyUrl: spId ? `https://open.spotify.com/track/${spId}` : '',
+            youtubeUrl: ytInfo.videoId ? link : '',
+            youtubeId: ytInfo.videoId,
+            directUrl: sourceType === 'url' ? link : '',
+          });
+          added++;
+        });
+        if (added === 0) return showToast('No se detectaron líneas válidas.', 'warning');
+        saveSongs();
+        renderSongsList();
+        $('bulk-text-input').value = '';
+        showToast(`${added} canciones añadidas desde texto.`, 'success');
+      });
+
+      // Subir varios MP3
+      $('input-bulk-mp3').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        files.forEach((file) => {
+          const clean = file.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim();
+          let artist = 'Desconocido', title = clean;
+          if (clean.includes(' - ')) {
+            const parts = clean.split(' - ');
+            artist = parts[0].trim();
+            title = parts.slice(1).join(' - ').trim();
+          }
+          const id = uid();
+          state.localBlobMap.set(id, URL.createObjectURL(file));
+          state.songs.unshift({ id, title, artist, year: 2020, start: 0, sourceType: 'local', spotifyId: '', spotifyUrl: '', youtubeUrl: '', youtubeId: '', directUrl: '' });
+        });
+        saveSongs();
+        renderSongsList();
+        showToast(`${files.length} archivo(s) cargados.`, 'success');
+        e.target.value = '';
+      });
+
+      function renderSongsList() {
+        const q = ($('search-songs').value || '').toLowerCase().trim();
+        const filtered = state.songs.filter((s) =>
+          !q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q) || String(s.year).includes(q) || s.sourceType.toLowerCase().includes(q)
+        );
+        const container = $('songs-list-container');
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="col-span-full card-glass rounded-2xl p-8 text-center text-sm text-white/50">No hay canciones que coincidan.</div>';
+          return;
+        }
+        container.innerHTML = '';
+        filtered.forEach((song) => {
+          const badge = getSourceBadge(song);
+          const ready = isSongAudioReady(song);
+          const card = document.createElement('div');
+          card.className = 'card-glass rounded-2xl p-3.5 flex items-center justify-between gap-3';
+          card.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="font-display font-bold text-cyanx text-base">${song.year}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badge.cls}">${badge.text}</span>
+                ${song.start > 0 ? `<span class="text-[10px] text-white/45">⏱ ${song.start}s</span>` : ''}
+              </div>
+              <div class="text-sm font-bold text-white truncate">${escapeHtml(song.title)}</div>
+              <div class="text-xs text-white/60 truncate">${escapeHtml(song.artist)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${ready ? `<button data-preview="${song.id}" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-cyanx text-xs font-bold cursor-pointer" title="Probar">▶</button>` : ''}
+              <button data-edit="${song.id}" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs cursor-pointer" title="Editar">✎</button>
+              <button data-del="${song.id}" class="w-9 h-9 rounded-xl bg-magenta/15 hover:bg-magenta/30 text-magenta text-xs cursor-pointer" title="Eliminar">🗑</button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        container.querySelectorAll('[data-preview]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const song = state.songs.find((s) => s.id === btn.dataset.preview);
+            if (!song) return;
+            if (song.sourceType === 'spotify' && song.spotifyId) {
+              if (state.spotifyTokens) spotifyPlayTrack(song.spotifyId, song.start || 0).catch((err) => handleSpotifyPlaybackError(err, song));
+              else window.open(`https://open.spotify.com/track/${song.spotifyId}`, '_blank', 'noopener');
+            } else if (song.sourceType === 'youtube' && state.ytReady && state.ytPlayer) {
+              state.ytPlayer.loadVideoById({ videoId: song.youtubeId, startSeconds: song.start || 0 });
+            } else if (song.sourceType === 'local' && state.localBlobMap.has(song.id)) {
+              html5Audio.src = state.localBlobMap.get(song.id); html5Audio.currentTime = song.start || 0; html5Audio.play().catch(() => {});
+            } else if (song.sourceType === 'url') {
+              html5Audio.src = song.directUrl; html5Audio.currentTime = song.start || 0; html5Audio.play().catch(() => {});
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-edit]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const s = state.songs.find((x) => x.id === btn.dataset.edit);
+            if (!s) return;
+            $('song-edit-id').value = s.id;
+            $('input-title').value = s.title;
+            $('input-artist').value = s.artist;
+            $('input-year').value = s.year;
+            $('input-start').value = s.start || 0;
+            $('input-source-type').value = s.sourceType || 'spotify';
+            $('input-media-url').value = s.sourceType === 'spotify' ? (s.spotifyUrl || s.spotifyId) : s.sourceType === 'youtube' ? (s.youtubeUrl || s.youtubeId) : (s.directUrl || '');
+            $('song-form-title').textContent = 'Editar canción';
+            $('btn-save-song').textContent = 'Guardar cambios';
+            $('btn-cancel-edit').classList.remove('hidden');
+            updateSourceFieldsUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        container.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.del;
+            state.songs = state.songs.filter((s) => s.id !== id);
+            state.localBlobMap.delete(id);
+            saveSongs();
+            renderSongsList();
+            showToast('Canción eliminada.', 'info');
+          });
+        });
+      }
+      $('search-songs').addEventListener('input', renderSongsList);
+
+      // Exportar / Importar
+      function downloadFile(name, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = name; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function csvEsc(v) {
+        const s = String(v ?? '');
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+      function parseCSVLine(line) {
+        const res = []; let cur = ''; let q = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+          else if (ch === ',' && !q) { res.push(cur); cur = ''; }
+          else cur += ch;
+        }
+        res.push(cur); return res;
+      }
+
+      $('btn-export-json').addEventListener('click', () => {
+        downloadFile('mi-hitster-playlist.json', JSON.stringify(state.songs, null, 2), 'application/json');
+        showToast('Exportado en JSON.', 'success');
+      });
+      $('btn-export-csv').addEventListener('click', () => {
+        const header = 'titulo,artista,anio,fuente,url,inicio';
+        const rows = state.songs.map((s) => [csvEsc(s.title), csvEsc(s.artist), s.year, csvEsc(s.sourceType), csvEsc(s.spotifyUrl || s.youtubeUrl || s.directUrl || ''), s.start || 0].join(','));
+        downloadFile('mi-hitster-playlist.csv', [header, ...rows].join('\n'), 'text/csv;charset=utf-8;');
+        showToast('Exportado en CSV.', 'success');
+      });
+      $('input-import-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const text = String(reader.result || '');
+            let imported = [];
+            if (file.name.toLowerCase().endsWith('.json')) {
+              const data = JSON.parse(text);
+              if (Array.isArray(data)) imported = data.filter((x) => x.title && x.artist && x.year).map(normalizeSong);
+            } else {
+              const lines = text.split(/\r?\n/).filter((l) => l.trim());
+              for (let i = 1; i < lines.length; i++) {
+                const [titulo, artista, anio, fuente, link, inicio] = parseCSVLine(lines[i]);
+                if (!titulo || !artista || !anio) continue;
+                imported.push(normalizeSong({ title: titulo, artist: artista, year: anio, sourceType: fuente || 'none', url: link || '', start: inicio || 0 }));
+              }
+            }
+            if (!imported.length) return showToast('No se encontraron canciones válidas.', 'warning');
+            state.songs = [...imported, ...state.songs];
+            saveSongs();
+            renderSongsList();
+            showToast(`${imported.length} canciones importadas.`, 'success');
+          } catch {
+            showToast('Error al leer el archivo.', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      $('btn-restore-defaults').addEventListener('click', () => {
+        openModal({
+          title: 'Restaurar ejemplos',
+          message: '¿Reemplazar la lista actual con las 10 canciones de ejemplo?',
+          confirmText: 'Restaurar',
+          onConfirm: () => {
+            state.songs = JSON.parse(JSON.stringify(DEFAULT_SONGS));
+            saveSongs();
+            renderSongsList();
+            showToast('Ejemplos restaurados.', 'info');
+          },
+        });
+      });
+
+      $('btn-clear-songs').addEventListener('click', () => {
+        openModal({
+          title: 'Vaciar lista',
+          message: '¿Seguro que deseas eliminar todas las canciones? (Tu Client ID de Spotify se conservará).',
+          confirmText: 'Vaciar todo',
+          onConfirm: () => {
+            state.songs = [];
+            state.localBlobMap.clear();
+            saveSongs();
+            renderSongsList();
+            showToast('Lista vaciada.', 'info');
+          },
+        });
+      });
+
+      // -------------------------------------------------------------------
+      // INICIALIZACIÓN
+      // -------------------------------------------------------------------
+      loadSongs();
+      loadSpotifyState();
+      handleSpotifyCallback();
+      renderSetupPlayers();
+      updateGoalButtons();
+      updateDeckCounts();
+      updateSourceFieldsUI();
+      switchTab('play');
+    })();
+  </script>
+</body>
+</html>
