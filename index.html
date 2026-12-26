@@ -1457,54 +1457,100 @@
         }
         try {
           if (state.deckFilter === 'sp-catalog') {
-            // Reponer cola mezclada de varias búsquedas para evitar repetir la misma canción/demo
+            // Reponer cola mezclada evitando operadores que Spotify rechaza con 400
             if (state.liveQueue.length === 0) {
               const [yMin, yMax] = getEraRange(state.liveEra);
               const esSeeds = ['pop latino', 'salsa', 'reggaeton', 'rock en espanol', 'balada', 'cumbia', 'bachata', 'regional mexicano', 'indie latino'];
               const enSeeds = ['pop', 'rock', 'hip-hop', 'r&b', 'soul', 'indie', 'electronic', 'alternative', 'disco'];
               const collected = [];
 
-              for (let batch = 0; batch < 4; batch++) {
-                const randYear = yMin + Math.floor(Math.random() * (yMax - yMin + 1));
+              const safeSearch = async (queryText, limit = 15, offset = 0) => {
+                const safeLimit = Math.max(1, Math.min(15, Number(limit) || 15));
+                const safeOffset = Math.max(0, Math.min(50, Number(offset) || 0));
+                const url = `https://api.spotify.com/v1/search?type=track&limit=${safeLimit}&offset=${safeOffset}&q=${encodeURIComponent(queryText)}`;
+                const res = await spotifyFetch(url);
+                const data = await res.json();
+                return (data.tracks && data.tracks.items) ? data.tracks.items : [];
+              };
+
+              const eraHint = state.liveEra === 'classic' ? 'clasicos'
+                : state.liveEra === '80s90s' ? '80s 90s'
+                : state.liveEra === '00s10s' ? '2000s 2010s'
+                : state.liveEra === '2020s' ? 'exitos'
+                : '';
+
+              for (let batch = 0; batch < 3; batch++) {
                 const lang = state.liveLang === 'mix' ? (batch % 2 === 0 ? 'es' : 'en') : state.liveLang;
                 const genre = state.liveGenre !== 'all'
                   ? state.liveGenre
                   : (lang === 'es' ? esSeeds : enSeeds)[Math.floor(Math.random() * (lang === 'es' ? esSeeds : enSeeds).length)];
-                const qTerm = `genre:${genre} year:${randYear}`;
-                const offset = Math.floor(Math.random() * 120);
-                const res = await spotifyFetch(`https://api.spotify.com/v1/search?type=track&limit=25&offset=${offset}&q=${encodeURIComponent(qTerm)}`);
-                const data = await res.json();
-                const items = (data.tracks && data.tracks.items) ? data.tracks.items : [];
+
+                const queries = [
+                  [genre, eraHint].filter(Boolean).join(' '),
+                  genre,
+                  lang === 'es' ? 'exitos en espanol' : 'top hits',
+                ];
+
+                let items = [];
+                for (const qTerm of queries) {
+                  try {
+                    const offset = Math.floor(Math.random() * 25);
+                    items = await safeSearch(qTerm, 15, offset);
+                    if (items.length > 0) break;
+                  } catch (err) {
+                    if (err && err.status === 400) {
+                      try {
+                        items = await safeSearch(qTerm, 10, 0);
+                        if (items.length > 0) break;
+                      } catch {}
+                    }
+                  }
+                }
+
                 items.forEach((t) => {
                   if (!t || !t.id || isUndesiredCatalogVariant(t) || isTrackAlreadySeen(t)) return;
+                  const yr = parseInt((t.album && t.album.release_date || '2000').slice(0, 4), 10) || 2000;
+                  if (state.liveEra !== 'all' && (yr < yMin || yr > yMax)) return;
                   if (!collected.some((x) => normalizeTrackKey(x) === normalizeTrackKey(t))) {
                     collected.push(t);
                   }
                 });
               }
 
-              // Respaldo amplio si el filtro de año+género fue muy estrecho
-              if (collected.length < 6) {
-                const randYear = yMin + Math.floor(Math.random() * (yMax - yMin + 1));
-                const offset = Math.floor(Math.random() * 200);
-                const res = await spotifyFetch(`https://api.spotify.com/v1/search?type=track&limit=30&offset=${offset}&q=${encodeURIComponent(`year:${randYear}`)}`);
-                const data = await res.json();
-                ((data.tracks && data.tracks.items) || []).forEach((t) => {
-                  if (!t || !t.id || isUndesiredCatalogVariant(t) || isTrackAlreadySeen(t)) return;
-                  if (!collected.some((x) => normalizeTrackKey(x) === normalizeTrackKey(t))) {
-                    collected.push(t);
-                  }
-                });
+              // Respaldo amplio si el filtro de época fue muy estricto
+              if (collected.length < 4) {
+                for (const qTerm of ['hits', 'pop', 'latino']) {
+                  try {
+                    const items = await safeSearch(qTerm, 15, Math.floor(Math.random() * 15));
+                    items.forEach((t) => {
+                      if (!t || !t.id || isUndesiredCatalogVariant(t) || isTrackAlreadySeen(t)) return;
+                      if (!collected.some((x) => normalizeTrackKey(x) === normalizeTrackKey(t))) {
+                        collected.push(t);
+                      }
+                    });
+                    if (collected.length >= 6) break;
+                  } catch {}
+                }
               }
 
               state.liveQueue = shuffle(collected);
             }
 
-            // Si ya agotamos las no vistas, limpiar solo el historial de claves para seguir jugando
             if (state.liveQueue.length === 0) {
               state.seenTrackKeys.clear();
               state.usedIds.clear();
-              showToast('Rotando catálogo: se reinició el filtro de anti-repetición.', 'info');
+              // Respaldo automático con tu biblioteca si /v1/search sigue devolviendo 400
+              try {
+                const topRes = await spotifyFetch('https://api.spotify.com/v1/me/top/tracks?limit=30&time_range=medium_term');
+                const topData = await topRes.json();
+                const fallback = shuffle((topData.items || []).filter((t) => t && t.id && !isTrackAlreadySeen(t)));
+                if (fallback.length) {
+                  const track = fallback[0];
+                  markTrackSeen(track);
+                  showToast('Catálogo limitado por Spotify: usando una de tus más escuchadas.', 'info');
+                  return spotifyTrackToHitsterSong(track);
+                }
+              } catch {}
               return null;
             }
 
@@ -1518,7 +1564,8 @@
             const total = first.total || 0;
             if (!total) return null;
             for (let attempt = 0; attempt < 4; attempt++) {
-              const offset = Math.floor(Math.random() * Math.max(1, total - 20));
+              const maxOff = Math.max(0, total - 20);
+              const offset = Math.min(maxOff, Math.floor(Math.random() * (maxOff + 1)));
               const page = await (await spotifyFetch(`https://api.spotify.com/v1/me/tracks?limit=30&offset=${offset}`)).json();
               const items = shuffle((page.items || []).map((i) => i.track).filter((t) => t && t.id && !isTrackAlreadySeen(t)));
               if (items.length) {
@@ -1551,7 +1598,10 @@
             }
             if (!state.livePlaylistsCache.length) return null;
             const pl = state.livePlaylistsCache[Math.floor(Math.random() * state.livePlaylistsCache.length)];
-            const page = await (await spotifyFetch(`https://api.spotify.com/v1/playlists/${pl.id}/tracks?limit=50`)).json();
+            const plTotal = Number(pl.tracks && pl.tracks.total) || 50;
+            const maxOff = Math.max(0, plTotal - 50);
+            const offset = Math.min(maxOff, Math.floor(Math.random() * (maxOff + 1)));
+            const page = await (await spotifyFetch(`https://api.spotify.com/v1/playlists/${pl.id}/tracks?limit=50&offset=${offset}`)).json();
             const items = shuffle((page.items || []).map((i) => i.track).filter((t) => t && t.id && !isTrackAlreadySeen(t)));
             if (!items.length) return null;
             const track = items[0];
