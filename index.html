@@ -782,6 +782,8 @@
         // Sesión libre
         round: 1,
         usedIds: new Set(),
+        seenTrackKeys: new Set(),
+        liveQueue: [],
         deckPool: [],
         currentSong: null,
         revealed: false,
@@ -1393,6 +1395,34 @@
         return [1950, 2026];
       }
 
+      function normalizeTrackKey(track) {
+        const title = String(track?.name || '').toLowerCase()
+          .replace(/\b(remaster(ed)?|demo|version|live|edit|radio|karaoke|instrumental|deluxe|anniversary)\b/g, '')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+        const artist = String(track?.artists?.[0]?.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        return `${title}::${artist}`;
+      }
+
+      function isUndesiredCatalogVariant(track) {
+        const name = String(track?.name || '').toLowerCase();
+        return /\b(demo|karaoke|instrumental|commentary|ringtone|accompaniment)\b/.test(name);
+      }
+
+      function isTrackAlreadySeen(track) {
+        if (!track || !track.id) return true;
+        if (state.usedIds.has(`sp-${track.id}`)) return true;
+        const key = normalizeTrackKey(track);
+        return key ? state.seenTrackKeys.has(key) : false;
+      }
+
+      function markTrackSeen(track) {
+        if (!track || !track.id) return;
+        state.usedIds.add(`sp-${track.id}`);
+        const key = normalizeTrackKey(track);
+        if (key) state.seenTrackKeys.add(key);
+      }
+
       function updateLiveScopeBanner() {
         const isLive = state.deckFilter.startsWith('sp-');
         $('live-era-wrap').classList.toggle('hidden', !isLive);
@@ -1427,31 +1457,59 @@
         }
         try {
           if (state.deckFilter === 'sp-catalog') {
-            const [yMin, yMax] = getEraRange(state.liveEra);
-            const randYear = yMin + Math.floor(Math.random() * (yMax - yMin + 1));
-            let lang = state.liveLang === 'mix' ? (Math.random() < 0.5 ? 'es' : 'en') : state.liveLang;
-            let qTerm = '';
-            if (state.liveGenre !== 'all') {
-              qTerm = `genre:${state.liveGenre} year:${randYear}`;
-            } else {
-              const esSeeds = ['pop latino', 'salsa', 'reggaeton', 'rock en espanol', 'balada', 'cumbia', 'bachata', 'regional mexicano'];
-              const enSeeds = ['pop', 'rock', 'hip-hop', 'r&b', 'soul', 'indie', 'electronic', 'alternative'];
-              const pool = lang === 'es' ? esSeeds : enSeeds;
-              const picked = pool[Math.floor(Math.random() * pool.length)];
-              qTerm = `genre:${picked} year:${randYear}`;
+            // Reponer cola mezclada de varias búsquedas para evitar repetir la misma canción/demo
+            if (state.liveQueue.length === 0) {
+              const [yMin, yMax] = getEraRange(state.liveEra);
+              const esSeeds = ['pop latino', 'salsa', 'reggaeton', 'rock en espanol', 'balada', 'cumbia', 'bachata', 'regional mexicano', 'indie latino'];
+              const enSeeds = ['pop', 'rock', 'hip-hop', 'r&b', 'soul', 'indie', 'electronic', 'alternative', 'disco'];
+              const collected = [];
+
+              for (let batch = 0; batch < 4; batch++) {
+                const randYear = yMin + Math.floor(Math.random() * (yMax - yMin + 1));
+                const lang = state.liveLang === 'mix' ? (batch % 2 === 0 ? 'es' : 'en') : state.liveLang;
+                const genre = state.liveGenre !== 'all'
+                  ? state.liveGenre
+                  : (lang === 'es' ? esSeeds : enSeeds)[Math.floor(Math.random() * (lang === 'es' ? esSeeds : enSeeds).length)];
+                const qTerm = `genre:${genre} year:${randYear}`;
+                const offset = Math.floor(Math.random() * 120);
+                const res = await spotifyFetch(`https://api.spotify.com/v1/search?type=track&limit=25&offset=${offset}&q=${encodeURIComponent(qTerm)}`);
+                const data = await res.json();
+                const items = (data.tracks && data.tracks.items) ? data.tracks.items : [];
+                items.forEach((t) => {
+                  if (!t || !t.id || isUndesiredCatalogVariant(t) || isTrackAlreadySeen(t)) return;
+                  if (!collected.some((x) => normalizeTrackKey(x) === normalizeTrackKey(t))) {
+                    collected.push(t);
+                  }
+                });
+              }
+
+              // Respaldo amplio si el filtro de año+género fue muy estrecho
+              if (collected.length < 6) {
+                const randYear = yMin + Math.floor(Math.random() * (yMax - yMin + 1));
+                const offset = Math.floor(Math.random() * 200);
+                const res = await spotifyFetch(`https://api.spotify.com/v1/search?type=track&limit=30&offset=${offset}&q=${encodeURIComponent(`year:${randYear}`)}`);
+                const data = await res.json();
+                ((data.tracks && data.tracks.items) || []).forEach((t) => {
+                  if (!t || !t.id || isUndesiredCatalogVariant(t) || isTrackAlreadySeen(t)) return;
+                  if (!collected.some((x) => normalizeTrackKey(x) === normalizeTrackKey(t))) {
+                    collected.push(t);
+                  }
+                });
+              }
+
+              state.liveQueue = shuffle(collected);
             }
-            const offset = Math.floor(Math.random() * 40);
-            const res = await spotifyFetch(`https://api.spotify.com/v1/search?type=track&limit=20&offset=${offset}&q=${encodeURIComponent(qTerm)}`);
-            let data = await res.json();
-            let items = (data.tracks && data.tracks.items) ? data.tracks.items.filter((t) => t && t.id && !state.usedIds.has(`sp-${t.id}`)) : [];
-            if (items.length === 0) {
-              const fallback = await spotifyFetch(`https://api.spotify.com/v1/search?type=track&limit=20&q=${encodeURIComponent(`year:${randYear}`)}`);
-              const fData = await fallback.json();
-              items = (fData.tracks && fData.tracks.items) ? fData.tracks.items.filter((t) => t && t.id && !state.usedIds.has(`sp-${t.id}`)) : [];
+
+            // Si ya agotamos las no vistas, limpiar solo el historial de claves para seguir jugando
+            if (state.liveQueue.length === 0) {
+              state.seenTrackKeys.clear();
+              state.usedIds.clear();
+              showToast('Rotando catálogo: se reinició el filtro de anti-repetición.', 'info');
+              return null;
             }
-            if (!items.length) return null;
-            const track = items[Math.floor(Math.random() * items.length)];
-            state.usedIds.add(`sp-${track.id}`);
+
+            const track = state.liveQueue.shift();
+            markTrackSeen(track);
             return spotifyTrackToHitsterSong(track);
           }
 
@@ -1459,13 +1517,17 @@
             const first = await (await spotifyFetch('https://api.spotify.com/v1/me/tracks?limit=1')).json();
             const total = first.total || 0;
             if (!total) return null;
-            const offset = Math.floor(Math.random() * Math.max(1, total - 15));
-            const page = await (await spotifyFetch(`https://api.spotify.com/v1/me/tracks?limit=20&offset=${offset}`)).json();
-            const items = (page.items || []).map((i) => i.track).filter((t) => t && t.id && !state.usedIds.has(`sp-${t.id}`));
-            if (!items.length) return null;
-            const track = items[Math.floor(Math.random() * items.length)];
-            state.usedIds.add(`sp-${track.id}`);
-            return spotifyTrackToHitsterSong(track);
+            for (let attempt = 0; attempt < 4; attempt++) {
+              const offset = Math.floor(Math.random() * Math.max(1, total - 20));
+              const page = await (await spotifyFetch(`https://api.spotify.com/v1/me/tracks?limit=30&offset=${offset}`)).json();
+              const items = shuffle((page.items || []).map((i) => i.track).filter((t) => t && t.id && !isTrackAlreadySeen(t)));
+              if (items.length) {
+                const track = items[0];
+                markTrackSeen(track);
+                return spotifyTrackToHitsterSong(track);
+              }
+            }
+            return null;
           }
 
           if (state.deckFilter === 'sp-top') {
@@ -1474,10 +1536,10 @@
               const data = await res.json();
               state.liveTopCache = data.items || [];
             }
-            const unused = state.liveTopCache.filter((t) => t && t.id && !state.usedIds.has(`sp-${t.id}`));
+            const unused = shuffle(state.liveTopCache.filter((t) => t && t.id && !isTrackAlreadySeen(t)));
             if (!unused.length) return null;
-            const track = unused[Math.floor(Math.random() * unused.length)];
-            state.usedIds.add(`sp-${track.id}`);
+            const track = unused[0];
+            markTrackSeen(track);
             return spotifyTrackToHitsterSong(track);
           }
 
@@ -1489,11 +1551,11 @@
             }
             if (!state.livePlaylistsCache.length) return null;
             const pl = state.livePlaylistsCache[Math.floor(Math.random() * state.livePlaylistsCache.length)];
-            const page = await (await spotifyFetch(`https://api.spotify.com/v1/playlists/${pl.id}/tracks?limit=40`)).json();
-            const items = (page.items || []).map((i) => i.track).filter((t) => t && t.id && !state.usedIds.has(`sp-${t.id}`));
+            const page = await (await spotifyFetch(`https://api.spotify.com/v1/playlists/${pl.id}/tracks?limit=50`)).json();
+            const items = shuffle((page.items || []).map((i) => i.track).filter((t) => t && t.id && !isTrackAlreadySeen(t)));
             if (!items.length) return null;
-            const track = items[Math.floor(Math.random() * items.length)];
-            state.usedIds.add(`sp-${track.id}`);
+            const track = items[0];
+            markTrackSeen(track);
             return spotifyTrackToHitsterSong(track);
           }
         } catch (err) {
@@ -1953,6 +2015,8 @@
       function rebuildDeck(resetRound = false) {
         if (resetRound) state.round = 1;
         state.usedIds = new Set();
+        state.seenTrackKeys = new Set();
+        state.liveQueue = [];
         state.liveTopCache = null;
         state.livePlaylistsCache = null;
         if (state.deckFilter === 'ready') state.deckPool = shuffle(state.songs.filter(isSongAudioReady));
@@ -2511,15 +2575,18 @@
       });
       $('live-era-select').addEventListener('change', (e) => {
         state.liveEra = e.target.value;
+        state.liveQueue = [];
         safeSetStorage(localStorage, STORAGE_LIVE_ERA, state.liveEra);
       });
       $('live-genre-select').addEventListener('change', (e) => {
         state.liveGenre = e.target.value;
+        state.liveQueue = [];
         safeSetStorage(localStorage, STORAGE_LIVE_GENRE, state.liveGenre);
       });
       document.querySelectorAll('.lang-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.liveLang = btn.dataset.lang;
+          state.liveQueue = [];
           safeSetStorage(localStorage, STORAGE_LIVE_LANG, state.liveLang);
           renderLiveGenreOptions();
         });
