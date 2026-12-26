@@ -226,19 +226,66 @@
     <!-- ===================================================================== -->
     <section id="tab-play" class="space-y-4">
 
-      <!-- Barra superior compacta (Modo libre sin jugadores) -->
-      <div class="card-glass rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <select id="deck-filter-select" class="px-3 py-2 rounded-xl bg-[#1a1d35] border border-white/15 focus:border-cyanx focus:outline-none text-xs font-semibold text-white cursor-pointer">
-            <option value="all">Todas (0)</option>
-            <option value="ready">Solo con audio (0)</option>
-          </select>
-          <span class="px-2.5 py-1.5 rounded-full bg-white/10 text-white/90 font-semibold" id="round-counter-badge">
-            Ronda 1 • Restantes: 0
-          </span>
+      <!-- Barra superior compacta (Modo libre + fuentes Spotify en vivo) -->
+      <div class="card-glass rounded-2xl p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs min-w-0">
+            <select id="deck-filter-select" class="max-w-full min-w-0 px-3 py-2 rounded-xl bg-[#1a1d35] border border-white/15 focus:border-cyanx focus:outline-none text-xs font-semibold text-white cursor-pointer">
+              <optgroup label="Mi lista">
+                <option value="all">Mi lista: Todas (0)</option>
+                <option value="ready">Mi lista: Con audio (0)</option>
+              </optgroup>
+              <optgroup label="Spotify en vivo (sin CSV/JSON)">
+                <option value="spotify_random">Spotify: Catálogo al azar</option>
+                <option value="spotify_liked">Spotify: Tus Me Gusta</option>
+                <option value="spotify_top">Spotify: Más escuchadas</option>
+                <option value="spotify_playlists">Spotify: Playlists al azar</option>
+              </optgroup>
+            </select>
+
+            <span class="px-2.5 py-1.5 rounded-full bg-white/10 text-white/90 font-semibold" id="round-counter-badge">
+              Ronda 1 • Restantes: 0
+            </span>
+          </div>
+          <button id="btn-reset-deck" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-white/85 font-semibold transition cursor-pointer">
+            ↻ Reiniciar mazo
+          </button>
         </div>
-        <button id="btn-reset-deck" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-white/85 font-semibold transition cursor-pointer">
-          ↻ Reiniciar mazo
+
+        <!-- Selector rápido de idioma (Latinas / En inglés / Mixto) + filtros de género y década -->
+        <div id="spotify-live-controls" class="pt-2.5 border-t border-white/10 space-y-2">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-live-lang="latinas" class="live-lang-btn py-2 px-2 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+              <span>💃</span><span>Latinas</span>
+            </button>
+            <button type="button" data-live-lang="en" class="live-lang-btn py-2 px-2 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+              <span>🎤</span><span>En inglés</span>
+            </button>
+            <button type="button" data-live-lang="mix" class="live-lang-btn py-2 px-2 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+              <span>🌎</span><span>Mixto</span>
+            </button>
+          </div>
+
+          <div id="spotify-live-subfilters" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="spotify-live-genre" class="w-full px-3 py-2 rounded-xl bg-[#1a1d35] border border-spotify/35 focus:border-spotify focus:outline-none text-xs font-semibold text-spotify cursor-pointer">
+              <option value="all">Género: De todo tipo</option>
+            </select>
+            <select id="spotify-live-era" class="w-full px-3 py-2 rounded-xl bg-[#1a1d35] border border-cyanx/35 focus:border-cyanx focus:outline-none text-xs font-semibold text-cyanx cursor-pointer">
+              <option value="all">Época: Todas (1950–2026)</option>
+              <option value="classic">Clásicos (1950–1979)</option>
+              <option value="80s90s">80s y 90s (1980–1999)</option>
+              <option value="00s10s">2000s y 2010s (2000–2019)</option>
+              <option value="2020s">Actual (2020–2026)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aviso contextual para fuentes Spotify en vivo (sesión o permisos) -->
+      <div id="live-spotify-banner" class="hidden card-glass rounded-2xl px-4 py-3 border border-spotify/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+        <span id="live-spotify-banner-text" class="text-white/85">Conecta tu cuenta de Spotify para jugar sin subir CSV ni JSON.</span>
+        <button id="btn-live-spotify-action" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-spotify text-night font-bold hover:brightness-110 transition cursor-pointer">
+          Conectar Spotify
         </button>
       </div>
 
@@ -335,6 +382,9 @@
                   <a id="reveal-youtube-link" href="#" target="_blank" rel="noopener" class="hidden flex-1 py-2.5 px-3 rounded-xl bg-magenta/15 hover:bg-magenta/25 border border-magenta/40 text-pink-200 text-xs font-bold items-center justify-center gap-1.5 transition">
                     <span>▶</span> Abrir en YouTube
                   </a>
+                  <button id="btn-save-live-song" type="button" class="hidden flex-1 py-2.5 px-3 rounded-xl bg-amberx/15 hover:bg-amberx/25 border border-amberx/40 text-amberx text-xs font-bold items-center justify-center gap-1.5 transition cursor-pointer">
+                    ＋ Guardar en mi lista
+                  </button>
                 </div>
                 <button id="btn-revealed-next" type="button" class="w-full py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base text-night bg-cyanx hover:brightness-110 transition cursor-pointer">
                   Siguiente canción →
@@ -460,6 +510,107 @@
       <div class="rounded-2xl bg-amberx/10 border border-amberx/30 px-4 py-3 text-xs text-amberx/95 space-y-1">
         <p><strong>💡 Ejemplos iniciales:</strong> Las 10 canciones precargadas están en modo <em>Sin audio (demo)</em> sin IDs falsos. Edita cada una o agrega las tuyas pegando su enlace de Spotify.</p>
         <p><strong>ℹ️ Archivos locales (MP3/M4A/WAV/OGG):</strong> Solo permanecen cargados mientras no cierres ni recargues la pestaña. Para conservar tu mazo permanentemente, usa enlaces de Spotify/YouTube y exporta tu JSON.</p>
+      </div>
+
+      <!-- Herramientas automáticas de Spotify -->
+      <div class="card-glass rounded-3xl p-4 sm:p-6 border border-spotify/35 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display font-bold text-lg text-spotify flex items-center gap-2">
+              <span>⚡</span><span>Herramientas automáticas de Spotify</span>
+            </h3>
+            <p class="text-xs text-white/60 mt-0.5">Vincula tus canciones actuales o importa una playlist completa usando tu conexión de Spotify.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-spotify/15 border border-spotify/35 text-[11px] font-semibold text-spotify">
+            Spotify Web API
+          </span>
+        </div>
+
+        <!-- Aviso si no hay sesión iniciada -->
+        <div id="spotify-tools-auth-banner" class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <span class="text-white/80">Conecta tu cuenta en <strong>Spotify</strong> para usar la vinculación automática y la importación de playlists.</span>
+          <button id="btn-spotify-tools-connect" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-spotify text-night font-bold hover:brightness-110 transition cursor-pointer">
+            Conectar Spotify
+          </button>
+        </div>
+
+        <!-- Aviso si el token actual aún no tiene permisos de lectura de playlists -->
+        <div id="spotify-tools-scope-warning" class="hidden p-3 rounded-2xl bg-amberx/10 border border-amberx/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-amberx">
+          <span>Para leer tus playlists privadas o colaborativas, vuelve a autorizar tu sesión de Spotify una vez.</span>
+          <button id="btn-spotify-tools-reauth" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-amberx text-night font-bold hover:brightness-110 transition cursor-pointer">
+            Autorizar playlists
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Opción 1: Buscar y vincular automáticamente -->
+          <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4 space-y-3">
+            <div>
+              <h4 class="font-display font-bold text-sm text-white">1. Buscar y vincular canciones actuales</h4>
+              <p class="text-[11px] text-white/60 mt-1">Busca cada canción en Spotify y le asigna su pista real <strong>sin sobrescribir</strong> tu título, artista ni año original.</p>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-white/85 cursor-pointer select-none">
+              <input id="chk-match-only-missing" type="checkbox" checked class="w-4 h-4 accent-spotify rounded" />
+              <span>Solo canciones sin enlace de Spotify</span>
+            </label>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-spotify-auto-match" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-spotify text-night font-bold text-xs hover:brightness-110 transition disabled:opacity-45 cursor-pointer">
+                🔍 Buscar y vincular en Spotify
+              </button>
+              <button id="btn-spotify-match-stop" type="button" class="hidden py-2.5 px-4 rounded-xl bg-magenta/20 hover:bg-magenta/35 border border-magenta/40 text-pink-200 font-bold text-xs transition cursor-pointer">
+                ⏹ Detener
+              </button>
+            </div>
+
+            <!-- Barra de progreso -->
+            <div id="spotify-match-progress-box" class="hidden space-y-1.5 pt-1">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span id="spotify-match-status-text" class="text-white/80 truncate">Preparando búsqueda...</span>
+                <span id="spotify-match-counts" class="text-spotify font-semibold shrink-0">0 / 0</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+                <div id="spotify-match-bar" class="h-full w-0 bg-gradient-to-r from-spotify to-cyanx transition-all duration-200"></div>
+              </div>
+            </div>
+
+            <!-- Resumen final -->
+            <div id="spotify-match-summary" class="hidden rounded-xl bg-black/25 border border-white/10 p-3 text-xs space-y-2"></div>
+          </div>
+
+          <!-- Opción 2: Importar playlist de Spotify -->
+          <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4 space-y-3">
+            <div>
+              <h4 class="font-display font-bold text-sm text-white">2. Importar una playlist de Spotify</h4>
+              <p class="text-[11px] text-white/60 mt-1">Pega el enlace o ID de una playlist o selecciona una de tus playlists guardadas.</p>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="input-spotify-playlist-url" type="text" placeholder="https://open.spotify.com/playlist/..." class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white/5 border border-white/15 focus:border-spotify focus:outline-none text-xs text-white" />
+              <button id="btn-import-spotify-playlist" type="button" class="shrink-0 px-4 py-2.5 rounded-xl bg-cyanx text-night font-bold text-xs hover:brightness-110 transition disabled:opacity-45 cursor-pointer">
+                Importar
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <button id="btn-load-my-playlists" type="button" class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition disabled:opacity-45 cursor-pointer">
+                📂 Ver mis playlists de Spotify
+              </button>
+              <div id="my-playlists-picker" class="hidden flex flex-col sm:flex-row gap-2">
+                <select id="select-my-playlists" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#1a1d35] border border-white/15 text-xs text-white"></select>
+                <button id="btn-import-selected-playlist" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-spotify text-night font-bold text-xs hover:brightness-110 transition cursor-pointer">
+                  Importar lista
+                </button>
+              </div>
+            </div>
+
+            <p id="spotify-playlist-status" class="hidden text-[11px] text-cyanx font-medium"></p>
+            <p class="text-[10px] text-white/50 leading-snug">
+              Nota: Spotify entrega el año del álbum/edición; si una canción es <em>Remaster</em> o recopilatorio, puedes corregir su año abajo. En nivel Personal algunas playlists editoriales de Spotify pueden devolver error 403.
+            </p>
+          </div>
+        </div>
       </div>
 
       <!-- Formulario Agregar / Editar -->
@@ -606,6 +757,7 @@
           <li>Si tu app está en <strong>Development Mode</strong>, abre <strong>User Management</strong> en el panel de Spotify y añade el correo de tu cuenta Premium.</li>
           <li>En este juego, toca <strong>Spotify</strong> arriba, pega tu <strong>Client ID</strong>, pulsa <strong>Conectar con Spotify</strong>, abre la app de Spotify un segundo en tu celular y dale <strong>Actualizar dispositivos</strong>.</li>
         </ol>
+        <p class="text-xs text-white/75 pt-1"><strong>Sin CSV ni JSON:</strong> en la pestaña <strong>Jugar</strong> toca <strong>Latinas</strong>, <strong>En inglés</strong> o <strong>Mixto</strong> para sacar canciones al azar de todo tipo (y filtrar opcionalmente por género o década), o usa <em>Tus Me Gusta</em>, <em>Más escuchadas</em> y <em>Playlists al azar</em>. Cada canción se consulta en vivo y puedes guardarla en <em>Mis canciones</em> al revelarla.</p>
         <p class="text-xs text-white/60 pt-1">¿Sin ganas de configurar APIs? Usa <strong>Modo DJ</strong> en cualquier canción de Spotify: se abre directo en la app oficial con cero configuración y te sugiere un porcentaje aleatorio para saltar en la barra.</p>
       </div>
     </section>
@@ -707,7 +859,12 @@
       const STORAGE_SPOTIFY_TOKENS = 'hitster_spotify_tokens';
       const STORAGE_SPOTIFY_VERIFIER = 'hitster_spotify_code_verifier';
       const STORAGE_SPOTIFY_DEVICE = 'hitster_spotify_device_id';
-      const SPOTIFY_SCOPES = 'user-modify-playback-state user-read-playback-state user-read-private';
+      const STORAGE_DECK_MODE = 'hitster_deck_mode_v1';
+      const STORAGE_LIVE_STYLE = 'hitster_live_style_v1';
+      const STORAGE_LIVE_LANG = 'hitster_live_lang_v1';
+      const STORAGE_LIVE_ERA = 'hitster_live_era_v1';
+      const STORAGE_LIVE_GENRE = 'hitster_live_genre_v1';
+      const SPOTIFY_SCOPES = 'user-modify-playback-state user-read-playback-state user-read-private playlist-read-private playlist-read-collaborative user-library-read user-top-read';
 
       // 10 canciones icónicas de ejemplo en modo Sin audio (demo) — SIN Spotify IDs inventados
       const DEFAULT_SONGS = [
@@ -726,8 +883,10 @@
       const state = {
         songs: [],
         localBlobMap: new Map(),
-        spotifyDurationCache: new Map(),
         deckFilter: 'all',
+        liveLang: 'mix', // 'latinas' | 'en' | 'mix'
+        liveEra: 'all', // 'all' | 'classic' | '80s90s' | '00s10s' | '2020s'
+        liveGenre: 'all',
         randomStartEnabled: true,
 
         // Sesión libre
@@ -741,23 +900,37 @@
         history: [],
         historySort: 'recent', // 'recent' | 'year'
 
-        // Reproducción y fragmento aleatorio
+        // Reproducción
         isPlaying: false,
         isDemoSimulating: false,
-        currentRandomStart: null,
-        currentDurationSec: null,
-        djHintPercent: 45,
+        lastStartSec: null,
+        currentRandomHintPct: 45,
         ytPlayer: null,
         ytReady: false,
         ytPollTimer: null,
-        ytPendingUnmuteTimer: null,
+        ytPollSeq: 0,
 
-        // Spotify PKCE
+        // Spotify PKCE y herramientas en vivo
         spotifyClientId: '',
-        spotifyTokens: null, // { access_token, refresh_token, expires_at }
+        spotifyTokens: null, // { access_token, refresh_token, expires_at, scope }
         spotifyUser: null,
         spotifyDeviceId: '',
         spotifyDevices: [],
+        spotifyDurationCache: new Map(),
+        spotifyPlaylists: [],
+        spotifyMatchRunning: false,
+        spotifyMatchCancel: false,
+
+        // Cachés para fuentes Spotify en vivo
+        usedSpotifyIds: new Set(),
+        liveLikedTotal: null,
+        liveLikedBuffer: [],
+        liveTopPool: [],
+        liveTopLoaded: false,
+        liveSearchBuffer: [],
+        livePlaylistCache: new Map(),
+        liveFetchSeq: 0,
+        liveBusy: false,
       };
 
       const $ = (id) => document.getElementById(id);
@@ -765,18 +938,6 @@
       // -------------------------------------------------------------------
       // UTILIDADES GENERALES Y ALMACENAMIENTO SEGURO
       // -------------------------------------------------------------------
-      function safeGetStorage(store, key) {
-        try { return store.getItem(key); } catch { return null; }
-      }
-
-      function safeSetStorage(store, key, val) {
-        try { store.setItem(key, val); } catch {}
-      }
-
-      function safeRemoveStorage(store, key) {
-        try { store.removeItem(key); } catch {}
-      }
-
       function uid() {
         return 's-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
       }
@@ -785,6 +946,42 @@
         return String(str ?? '')
           .replace(/&/g, '&amp;').replace(/</g, '&lt;')
           .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function safeGetStorage(store, key) {
+        try {
+          return store ? store.getItem(key) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function safeSetStorage(store, key, value) {
+        try {
+          if (store) store.setItem(key, value);
+        } catch {}
+      }
+
+      function safeRemoveStorage(store, key) {
+        try {
+          if (store) store.removeItem(key);
+        } catch {}
+      }
+
+      function normalizeMatchText(str) {
+        return String(str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function primaryArtistName(artist) {
+        return String(artist || '')
+          .split(/\s*(?:ft\.?|feat\.?|&|,| x | y )\s*/i)[0]
+          .trim();
       }
 
       function showToast(msg, type = 'info') {
@@ -837,9 +1034,7 @@
 
       function copyTextSafe(text) {
         if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(text)
-            .then(() => showToast('Copiado al portapapeles.', 'success'))
-            .catch(() => fallbackCopy(text));
+          navigator.clipboard.writeText(text).then(() => showToast('Copiado al portapapeles.', 'success')).catch(() => fallbackCopy(text));
         } else {
           fallbackCopy(text);
         }
@@ -871,6 +1066,17 @@
         const uriMatch = raw.match(/spotify:track:([a-zA-Z0-9]{22})/i);
         if (uriMatch) return uriMatch[1];
         const urlMatch = raw.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([a-zA-Z0-9]{22})/i);
+        if (urlMatch) return urlMatch[1];
+        return '';
+      }
+
+      function extractSpotifyPlaylistId(input) {
+        const raw = (input || '').trim();
+        if (!raw) return '';
+        if (/^[a-zA-Z0-9]{22}$/.test(raw)) return raw;
+        const uriMatch = raw.match(/spotify:playlist:([a-zA-Z0-9]{22})/i);
+        if (uriMatch) return uriMatch[1];
+        const urlMatch = raw.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?playlist\/([a-zA-Z0-9]{22})/i);
         if (urlMatch) return urlMatch[1];
         return '';
       }
@@ -938,12 +1144,6 @@
         return window.location.origin + window.location.pathname;
       }
 
-      function safeCleanUrl() {
-        try {
-          window.history.replaceState({}, document.title, getRedirectUri());
-        } catch {}
-      }
-
       function generateRandomString(length = 64) {
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
         const values = crypto.getRandomValues(new Uint8Array(length));
@@ -969,7 +1169,11 @@
         $('spotify-client-id').value = state.spotifyClientId;
         $('spotify-redirect-uri').value = getRedirectUri();
         let inIframe = false;
-        try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+        try {
+          inIframe = window.self !== window.top;
+        } catch {
+          inIframe = true;
+        }
         if (window.location.protocol === 'file:' || inIframe) {
           $('spotify-origin-warning').classList.remove('hidden');
         }
@@ -991,16 +1195,40 @@
           $('spotify-logged-out-box').classList.remove('hidden');
           $('spotify-logged-in-box').classList.add('hidden');
         }
+        updateSpotifyToolsUI();
+        updateLiveSpotifyBanner();
+      }
+
+      function updateSpotifyToolsUI() {
+        const connected = Boolean(state.spotifyTokens && state.spotifyTokens.access_token);
+        const authBanner = $('spotify-tools-auth-banner');
+        const scopeWarn = $('spotify-tools-scope-warning');
+        if (authBanner) authBanner.classList.toggle('hidden', connected);
+
+        const scopeStr = state.spotifyTokens?.scope || '';
+        const missingPlaylistScope = connected && Boolean(scopeStr) && !scopeStr.includes('playlist-read-private');
+        if (scopeWarn) scopeWarn.classList.toggle('hidden', !missingPlaylistScope);
+
+        const disableActions = !connected || state.spotifyMatchRunning;
+        const btnMatch = $('btn-spotify-auto-match');
+        const btnImp = $('btn-import-spotify-playlist');
+        const btnLoad = $('btn-load-my-playlists');
+        if (btnMatch) btnMatch.disabled = disableActions;
+        if (btnImp) btnImp.disabled = !connected;
+        if (btnLoad) btnLoad.disabled = !connected;
+      }
+
+      function safeClearCallbackUrl() {
+        try {
+          window.history.replaceState({}, document.title, getRedirectUri());
+        } catch {}
       }
 
       async function startSpotifyLogin() {
-        const clientId = $('spotify-client-id').value.trim();
+        const clientId = $('spotify-client-id').value.trim() || state.spotifyClientId;
         if (!clientId) {
           showToast('Primero pega tu Client ID de Spotify for Developers.', 'warning');
-          return;
-        }
-        if (!window.crypto || !window.crypto.subtle) {
-          showToast('Spotify Connect (PKCE) requiere HTTPS (por ejemplo, GitHub Pages).', 'warning');
+          openSpotifyModal();
           return;
         }
         state.spotifyClientId = clientId;
@@ -1008,7 +1236,6 @@
 
         const verifier = generateRandomString(64);
         const challenge = await sha256Base64Url(verifier);
-        // Guardar en localStorage y sessionStorage para no perderlo en móvil
         safeSetStorage(localStorage, STORAGE_SPOTIFY_VERIFIER, verifier);
         safeSetStorage(sessionStorage, STORAGE_SPOTIFY_VERIFIER, verifier);
 
@@ -1029,7 +1256,7 @@
         const err = params.get('error');
         if (err) {
           showToast(`Spotify rechazó el inicio de sesión (${err}).`, 'error');
-          safeCleanUrl();
+          safeClearCallbackUrl();
           return;
         }
         if (!code) return;
@@ -1038,7 +1265,7 @@
         const clientId = safeGetStorage(localStorage, STORAGE_SPOTIFY_CLIENT_ID) || state.spotifyClientId;
         if (!verifier || !clientId) {
           showToast('Falta code_verifier o Client ID para completar la conexión.', 'error');
-          safeCleanUrl();
+          safeClearCallbackUrl();
           return;
         }
 
@@ -1061,21 +1288,22 @@
             access_token: data.access_token,
             refresh_token: data.refresh_token,
             expires_at: Date.now() + (data.expires_in - 60) * 1000,
+            scope: data.scope || SPOTIFY_SCOPES,
           };
           safeSetStorage(localStorage, STORAGE_SPOTIFY_TOKENS, JSON.stringify(state.spotifyTokens));
           safeRemoveStorage(localStorage, STORAGE_SPOTIFY_VERIFIER);
           safeRemoveStorage(sessionStorage, STORAGE_SPOTIFY_VERIFIER);
-          safeCleanUrl();
+          safeClearCallbackUrl();
           updateSpotifyHeaderUI();
-          if (state.currentSong && state.currentSong.sourceType === 'spotify') {
-            loadCurrentSongAudio(state.currentSong);
-          }
           showToast('¡Spotify Connect activado!', 'success');
           await fetchSpotifyProfile();
           await fetchSpotifyDevices();
+          if (isLiveSpotifyMode(state.deckFilter) && !state.currentSong) {
+            loadNextRandomSong();
+          }
         } catch (e) {
           showToast(`Error conectando Spotify: ${e.message}`, 'error');
-          safeCleanUrl();
+          safeClearCallbackUrl();
         }
       }
 
@@ -1102,6 +1330,7 @@
             access_token: data.access_token,
             refresh_token: data.refresh_token || state.spotifyTokens.refresh_token,
             expires_at: Date.now() + (data.expires_in - 60) * 1000,
+            scope: data.scope || state.spotifyTokens.scope || '',
           };
           safeSetStorage(localStorage, STORAGE_SPOTIFY_TOKENS, JSON.stringify(state.spotifyTokens));
           return state.spotifyTokens.access_token;
@@ -1126,8 +1355,16 @@
           },
         });
         if (!res.ok) {
+          let detail = '';
+          try {
+            detail = await res.text();
+          } catch {}
           const err = new Error(`Error Spotify (${res.status})`);
           err.status = res.status;
+          err.retryAfter = Number(res.headers.get('Retry-After')) || 0;
+          if (res.status === 429 && /quota|exceeded/i.test(detail)) {
+            err.reason = 'QUOTA_EXCEEDED';
+          }
           throw err;
         }
         return res;
@@ -1172,6 +1409,22 @@
         }
       }
 
+      async function fetchSpotifyTrackDuration(spotifyId) {
+        if (!spotifyId) return 180;
+        if (state.spotifyDurationCache.has(spotifyId)) {
+          return state.spotifyDurationCache.get(spotifyId);
+        }
+        try {
+          const res = await spotifyFetch(`https://api.spotify.com/v1/tracks/${encodeURIComponent(spotifyId)}`);
+          const data = await res.json();
+          const durSec = Number(data?.duration_ms) > 0 ? data.duration_ms / 1000 : 180;
+          state.spotifyDurationCache.set(spotifyId, durSec);
+          return durSec;
+        } catch {
+          return 180;
+        }
+      }
+
       async function spotifyPlayTrack(spotifyId, startSec = 0) {
         const deviceParam = state.spotifyDeviceId ? `?device_id=${encodeURIComponent(state.spotifyDeviceId)}` : '';
         await spotifyFetch(`https://api.spotify.com/v1/me/player/play${deviceParam}`, {
@@ -1196,6 +1449,41 @@
         }
       }
 
+      function showPlaybackError(msg, opts = {}) {
+        state.errorOccurred = true;
+        setVisualPlaying(false);
+        $('player-error-msg').textContent = msg;
+        $('player-error-box').classList.remove('hidden');
+
+        const btnReconnect = $('btn-error-reconnect');
+        const btnDj = $('btn-error-dj');
+        const btnYt = $('btn-error-yt');
+
+        btnReconnect.classList.toggle('hidden', !opts.reconnect);
+
+        if (opts.spotifyId) {
+          btnDj.classList.remove('hidden');
+          btnDj.onclick = (e) => {
+            e.stopPropagation();
+            window.open(`https://open.spotify.com/track/${opts.spotifyId}`, '_blank', 'noopener');
+          };
+        } else {
+          btnDj.classList.add('hidden');
+          btnDj.onclick = null;
+        }
+
+        if (opts.youtubeId) {
+          btnYt.classList.remove('hidden');
+          btnYt.onclick = (e) => {
+            e.stopPropagation();
+            window.open(`https://www.youtube.com/watch?v=${opts.youtubeId}`, '_blank', 'noopener');
+          };
+        } else {
+          btnYt.classList.add('hidden');
+          btnYt.onclick = null;
+        }
+      }
+
       function handleSpotifyPlaybackError(err, song) {
         const status = err.status || 0;
         const messages = {
@@ -1206,17 +1494,15 @@
         };
         showPlaybackError(
           messages[status] || 'No se pudo controlar Spotify. Prueba abrir la canción en Modo DJ.',
-          song,
-          'spotify',
-          status
+          { reconnect: status === 401, spotifyId: song?.spotifyId }
         );
       }
 
-      // Eventos del modal Spotify
+      // Eventos modal Spotify
       function openSpotifyModal() {
         $('spotify-modal').classList.remove('hidden');
         $('spotify-modal').classList.add('flex');
-        if (state.spotifyTokens) fetchSpotifyDevices();
+        if (state.spotifyTokens?.access_token) fetchSpotifyDevices();
       }
       function closeSpotifyModal() {
         $('spotify-modal').classList.add('hidden');
@@ -1237,9 +1523,6 @@
         state.spotifyUser = null;
         safeRemoveStorage(localStorage, STORAGE_SPOTIFY_TOKENS);
         updateSpotifyHeaderUI();
-        if (state.currentSong && state.currentSong.sourceType === 'spotify') {
-          loadCurrentSongAudio(state.currentSong);
-        }
         showToast('Sesión de Spotify cerrada.', 'info');
       });
       $('btn-refresh-devices').addEventListener('click', fetchSpotifyDevices);
@@ -1248,7 +1531,10 @@
         safeSetStorage(localStorage, STORAGE_SPOTIFY_DEVICE, state.spotifyDeviceId);
         showToast('Dispositivo actualizado.', 'success');
       });
-      $('btn-error-reconnect').addEventListener('click', openSpotifyModal);
+      $('btn-error-reconnect').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openSpotifyModal();
+      });
 
       // -------------------------------------------------------------------
       // PERSISTENCIA DE CANCIONES
@@ -1290,9 +1576,7 @@
       }
 
       function saveSongs() {
-        try {
-          safeSetStorage(localStorage, STORAGE_SONGS_KEY, JSON.stringify(state.songs));
-        } catch {}
+        safeSetStorage(localStorage, STORAGE_SONGS_KEY, JSON.stringify(state.songs));
         updateDeckCounts();
       }
 
@@ -1301,71 +1585,76 @@
         const ready = state.songs.filter(isSongAudioReady).length;
         $('songs-total-count').textContent = total;
         $('songs-ready-count').textContent = ready;
+
         const sel = $('deck-filter-select');
         if (sel) {
-          sel.options[0].textContent = `Todas (${total})`;
-          sel.options[1].textContent = `Solo con audio (${ready})`;
+          const optAll = sel.querySelector('option[value="all"]');
+          const optReady = sel.querySelector('option[value="ready"]');
+          if (optAll) optAll.textContent = `Mi lista: Todas (${total})`;
+          if (optReady) optReady.textContent = `Mi lista: Con audio (${ready})`;
           sel.value = state.deckFilter;
         }
       }
 
       // -------------------------------------------------------------------
-      // CÁLCULO DE INICIO ALEATORIO
-      // -------------------------------------------------------------------
-      function computeRandomStart(durationSec, prevStartSec = null) {
-        const dur = Number(durationSec);
-        if (!Number.isFinite(dur) || dur < 20) return 0;
-
-        let minSec, maxSec;
-        if (dur >= 60) {
-          minSec = Math.max(12, Math.floor(dur * 0.12));
-          maxSec = Math.max(minSec + 5, Math.min(Math.floor(dur * 0.78), Math.floor(dur - 25)));
-        } else {
-          minSec = Math.floor(dur * 0.15);
-          maxSec = Math.max(minSec + 2, Math.floor(dur * 0.75));
-        }
-
-        const minGap = Math.max(12, Math.floor(dur * 0.18));
-        let candidate = minSec;
-        for (let attempt = 0; attempt < 8; attempt++) {
-          candidate = Math.floor(minSec + Math.random() * (maxSec - minSec + 1));
-          if (prevStartSec === null || Math.abs(candidate - prevStartSec) >= minGap) {
-            return candidate;
-          }
-        }
-        return candidate;
-      }
-
-      function computeRandomDjPercent(prev = null) {
-        for (let i = 0; i < 6; i++) {
-          const pct = 15 + Math.floor(Math.random() * 61); // 15% a 75%
-          if (prev === null || Math.abs(pct - prev) >= 12) return pct;
-        }
-        return 15 + Math.floor(Math.random() * 61);
-      }
-
-      function getTargetStartForFallback(song) {
-        return state.randomStartEnabled ? computeRandomStart(180, state.currentRandomStart) : (Number(song?.start) || 0);
-      }
-
-      function clearYtTimers() {
-        if (state.ytPollTimer) { clearInterval(state.ytPollTimer); state.ytPollTimer = null; }
-        if (state.ytPendingUnmuteTimer) { clearTimeout(state.ytPendingUnmuteTimer); state.ytPendingUnmuteTimer = null; }
-      }
-
-      function safeYtUnmute() {
-        if (state.ytReady && state.ytPlayer) {
-          try {
-            if (typeof state.ytPlayer.unMute === 'function') state.ytPlayer.unMute();
-            if (typeof state.ytPlayer.setVolume === 'function') state.ytPlayer.setVolume(100);
-          } catch {}
-        }
-      }
-
-      // -------------------------------------------------------------------
-      // REPRODUCTOR UNIFICADO (Spotify Connect / Modo DJ / YouTube / HTML5)
+      // REPRODUCTOR UNIFICADO CON INICIO ALEATORIO REAL
       // -------------------------------------------------------------------
       const html5Audio = $('html5-audio');
+
+      function computeRandomStart(durationSec, excludeSec = null) {
+        const dur = Number(durationSec);
+        if (!Number.isFinite(dur) || dur <= 12) return 0;
+        if (dur <= 40) return Math.max(0, Math.floor(dur * 0.25));
+
+        const min = Math.max(12, Math.floor(dur * 0.15));
+        const max = Math.max(min + 5, Math.floor(dur * 0.72));
+        const span = Math.max(1, max - min);
+
+        let picked = min + Math.floor(Math.random() * span);
+        if (excludeSec !== null && excludeSec !== undefined && span > 20) {
+          for (let i = 0; i < 6; i++) {
+            const candidate = min + Math.floor(Math.random() * span);
+            if (Math.abs(candidate - excludeSec) >= 15) {
+              picked = candidate;
+              break;
+            }
+          }
+        }
+        return picked;
+      }
+
+      function pickRandomHintPercent(excludePct = null) {
+        let pct = 18 + Math.floor(Math.random() * 52); // 18% a 69%
+        if (excludePct !== null) {
+          for (let i = 0; i < 5; i++) {
+            const cand = 18 + Math.floor(Math.random() * 52);
+            if (Math.abs(cand - excludePct) >= 15) {
+              pct = cand;
+              break;
+            }
+          }
+        }
+        return pct;
+      }
+
+      function updateDjHintUI() {
+        const hintEl = $('dj-random-hint');
+        if (!hintEl) return;
+        const song = state.currentSong;
+        if (state.randomStartEnabled) {
+          hintEl.textContent = `Salta aprox. al ~${state.currentRandomHintPct}% de la barra`;
+        } else {
+          hintEl.textContent = `Inicia en el segundo ${Number(song?.start) || 0}s`;
+        }
+      }
+
+      function clearYtPoll() {
+        if (state.ytPollTimer) {
+          clearInterval(state.ytPollTimer);
+          state.ytPollTimer = null;
+        }
+        state.ytPollSeq += 1;
+      }
 
       window.onYouTubeIframeAPIReady = () => {
         try {
@@ -1375,23 +1664,20 @@
             events: {
               onReady: () => { state.ytReady = true; },
               onStateChange: (event) => {
-                if (event.data === YT.PlayerState.PLAYING) setVisualPlaying(true);
+                if (event.data === YT.PlayerState.PLAYING && !state.ytPollTimer) {
+                  setVisualPlaying(true);
+                }
                 if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
                   setVisualPlaying(false);
                 }
               },
               onError: (event) => {
-                clearYtTimers();
-                safeYtUnmute();
+                clearYtPoll();
                 const code = event?.data;
-                const map = {
-                  101: 'Este video de YouTube bloqueó la reproducción incrustada (error 101).',
-                  150: 'Este video de YouTube bloqueó la reproducción incrustada por derechos (error 150).',
-                  153: 'No se pudo reproducir el video incrustado (error 153). Prueba en GitHub Pages o ábrelo en YouTube.',
-                  100: 'El video no fue encontrado o fue eliminado (error 100).',
-                  2: 'El ID del video de YouTube no es válido (error 2).',
-                };
-                showPlaybackError(map[code] || `Error de reproducción en YouTube (${code}).`, state.currentSong, 'youtube');
+                const msg = (code === 101 || code === 150 || code === 153)
+                  ? `YouTube bloqueó la reproducción incrustada (${code}). Ábrela directo en YouTube o usa Spotify.`
+                  : `Error reproduciendo video en YouTube (${code}).`;
+                showPlaybackError(msg, { youtubeId: state.currentSong?.youtubeId });
               },
             },
           });
@@ -1406,16 +1692,44 @@
       html5Audio.addEventListener('play', () => setVisualPlaying(true));
       html5Audio.addEventListener('pause', () => setVisualPlaying(false));
       html5Audio.addEventListener('ended', () => setVisualPlaying(false));
+      html5Audio.addEventListener('error', () => {
+        if (!state.currentSong || !['local', 'url'].includes(state.currentSong.sourceType)) return;
+        showPlaybackError('No se pudo cargar este archivo o enlace de audio.');
+      });
+
+      function waitForAudioMetadata(audioEl, timeoutMs = 4000) {
+        if (audioEl.readyState >= 1 && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+          return Promise.resolve(audioEl.duration);
+        }
+        return new Promise((resolve) => {
+          let settled = false;
+          const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            audioEl.removeEventListener('loadedmetadata', onMeta);
+            audioEl.removeEventListener('error', onErr);
+            clearTimeout(timer);
+            resolve(val);
+          };
+          const onMeta = () => finish(Number.isFinite(audioEl.duration) ? audioEl.duration : 0);
+          const onErr = () => finish(0);
+          const timer = setTimeout(() => finish(0), timeoutMs);
+          audioEl.addEventListener('loadedmetadata', onMeta);
+          audioEl.addEventListener('error', onErr);
+        });
+      }
 
       function stopAllAudio() {
-        clearYtTimers();
-        safeYtUnmute();
+        clearYtPoll();
         state.isDemoSimulating = false;
         html5Audio.pause();
-        if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.pauseVideo === 'function') {
-          try { state.ytPlayer.pauseVideo(); } catch {}
+        if (state.ytReady && state.ytPlayer) {
+          try {
+            if (typeof state.ytPlayer.unMute === 'function') state.ytPlayer.unMute();
+            if (typeof state.ytPlayer.pauseVideo === 'function') state.ytPlayer.pauseVideo();
+          } catch {}
         }
-        if (state.spotifyTokens && state.isPlaying && state.currentSong && state.currentSong.sourceType === 'spotify') {
+        if (state.spotifyTokens?.access_token && state.isPlaying && state.currentSong?.sourceType === 'spotify') {
           spotifyPauseTrack().catch(() => {});
         }
         setVisualPlaying(false);
@@ -1425,6 +1739,9 @@
         state.isPlaying = playing;
         $('vinyl-el').classList.toggle('vinyl-spinning', playing);
         $('eq-container').classList.toggle('eq-active', playing);
+        const listenBtn = $('btn-listen-revealed');
+        if (listenBtn) listenBtn.textContent = playing ? '⏸ Pausar' : '▶ Escuchar';
+
         if (playing) {
           $('play-icon').textContent = '⏸';
           $('play-label').textContent = 'Pausar';
@@ -1436,75 +1753,50 @@
           const useDJ = song && song.sourceType === 'spotify' && !(state.spotifyTokens && state.spotifyTokens.access_token);
           $('play-icon').textContent = useDJ ? '🎧' : '▶';
           $('play-label').textContent = useDJ ? 'Abrir en Spotify (Modo DJ)' : 'Reproducir';
-          if (state.currentSong && !state.errorOccurred) {
+          if (song && !state.errorOccurred && !state.liveBusy) {
             $('player-status-text').textContent = useDJ
               ? 'Modo DJ listo — toca para abrir Spotify'
-              : (state.randomStartEnabled ? 'Fragmento aleatorio listo — pulsa Play' : 'En pausa — pulsa Reproducir');
+              : (state.randomStartEnabled ? 'Fragmento aleatorio listo — pulsa Reproducir' : 'En pausa — pulsa Reproducir');
           }
         }
       }
 
-      function showPlaybackError(msg, song, source = 'spotify', status = 0) {
-        state.errorOccurred = true;
-        setVisualPlaying(false);
-        $('player-error-msg').textContent = msg;
-        $('player-error-box').classList.remove('hidden');
-        $('btn-error-reconnect').classList.toggle('hidden', source !== 'spotify' || status !== 401);
-        $('btn-error-dj').classList.toggle('hidden', !(song && song.spotifyId));
-        if (song && song.spotifyId) {
-          $('btn-error-dj').onclick = () => window.open(`https://open.spotify.com/track/${song.spotifyId}`, '_blank', 'noopener');
-        }
-        $('btn-error-yt').classList.toggle('hidden', !(song && song.youtubeId));
-        if (song && song.youtubeId) {
-          $('btn-error-yt').onclick = () => window.open(`https://www.youtube.com/watch?v=${song.youtubeId}`, '_blank', 'noopener');
-        }
-      }
-
-      async function getSpotifyDurationSec(spotifyId) {
-        if (state.spotifyDurationCache.has(spotifyId)) {
-          return state.spotifyDurationCache.get(spotifyId);
-        }
-        try {
-          const res = await spotifyFetch(`https://api.spotify.com/v1/tracks/${encodeURIComponent(spotifyId)}`);
-          const data = await res.json();
-          if (data && Number.isFinite(data.duration_ms) && data.duration_ms > 0) {
-            const sec = data.duration_ms / 1000;
-            state.spotifyDurationCache.set(spotifyId, sec);
-            return sec;
-          }
-        } catch {}
-        return null;
+      function setLiveButtonsBusy(busy) {
+        state.liveBusy = busy;
+        ['btn-play-pause', 'btn-next-song', 'btn-revealed-next', 'btn-other-part', 'btn-repeat-part', 'btn-reveal-card'].forEach((id) => {
+          const el = $(id);
+          if (el) el.disabled = busy;
+        });
       }
 
       function loadCurrentSongAudio(song) {
         stopAllAudio();
         state.errorOccurred = false;
-        state.currentRandomStart = null;
-        state.currentDurationSec = null;
-        state.djHintPercent = computeRandomDjPercent(null);
+        state.lastStartSec = null;
         $('player-error-box').classList.add('hidden');
         $('player-demo-box').classList.add('hidden');
         $('player-dj-box').classList.add('hidden');
         $('spotify-dj-actions').classList.add('hidden');
-        $('mystery-mode-chip').textContent = state.randomStartEnabled ? '🎲 Inicio aleatorio' : '⏱ Inicio fijo';
 
         if (!song) return;
+        const startSec = Number(song.start) || 0;
 
         if (song.sourceType === 'spotify' && song.spotifyId) {
           const connected = Boolean(state.spotifyTokens && state.spotifyTokens.access_token);
           $('mystery-source-badge').textContent = connected ? '🎧 Spotify Connect' : '🎧 Spotify (Modo DJ)';
           $('spotify-dj-actions').classList.remove('hidden');
           if (!connected) {
-            $('dj-random-hint').textContent = state.randomStartEnabled
-              ? `Salta aprox. al ~${state.djHintPercent}% de la barra`
-              : `Inicia en el segundo ${Number(song.start) || 0}s`;
+            state.currentRandomHintPct = pickRandomHintPercent(null);
+            updateDjHintUI();
             $('player-dj-box').classList.remove('hidden');
           }
           setVisualPlaying(false);
         } else if (song.sourceType === 'youtube' && song.youtubeId) {
           $('mystery-source-badge').textContent = '▶ YouTube (oculto)';
           if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.cueVideoById === 'function') {
-            try { state.ytPlayer.cueVideoById({ videoId: song.youtubeId, startSeconds: 0 }); } catch {}
+            try {
+              state.ytPlayer.cueVideoById({ videoId: song.youtubeId, startSeconds: state.randomStartEnabled ? 0 : startSec });
+            } catch {}
           }
           setVisualPlaying(false);
         } else if (song.sourceType === 'local' && state.localBlobMap.has(song.id)) {
@@ -1524,129 +1816,88 @@
         }
       }
 
-      async function playSpotifySong(song, forceNewRandom = false) {
-        const connected = Boolean(state.spotifyTokens && state.spotifyTokens.access_token);
-        if (!connected) {
-          if (forceNewRandom) {
-            state.djHintPercent = computeRandomDjPercent(state.djHintPercent);
-            $('dj-random-hint').textContent = `Salta aprox. al ~${state.djHintPercent}% de la barra`;
-            showToast(`Sugerencia DJ actualizada: ~${state.djHintPercent}%`, 'info');
-            return;
-          }
-          window.open(`https://open.spotify.com/track/${song.spotifyId}`, '_blank', 'noopener');
-          setVisualPlaying(true);
-          return;
-        }
-
-        $('player-error-box').classList.add('hidden');
-        state.errorOccurred = false;
-        let startSec = Number(song.start) || 0;
-
-        if (state.randomStartEnabled) {
-          if (forceNewRandom || state.currentRandomStart === null) {
-            const dur = state.currentDurationSec || await getSpotifyDurationSec(song.spotifyId);
-            if (dur) {
-              state.currentDurationSec = dur;
-              state.currentRandomStart = computeRandomStart(dur, forceNewRandom ? state.currentRandomStart : null);
-            } else {
-              // Fallback seguro 20s..95s
-              state.currentRandomStart = Math.floor(20 + Math.random() * 76);
-            }
-          }
-          startSec = state.currentRandomStart;
-        }
-
-        try {
-          await spotifyPlayTrack(song.spotifyId, startSec);
-          setVisualPlaying(true);
-        } catch (err) {
-          handleSpotifyPlaybackError(err, song);
-        }
-      }
-
       function playYouTubeWithRandomStart(song, forceNewRandom = false) {
         if (!state.ytReady || !state.ytPlayer) {
           showToast('Cargando reproductor de YouTube...', 'warning');
           return;
         }
-        clearYtTimers();
-        $('player-error-box').classList.add('hidden');
-        state.errorOccurred = false;
+        clearYtPoll();
 
-        if (!state.randomStartEnabled) {
-          safeYtUnmute();
-          const fixedStart = Number(song.start) || 0;
-          state.currentRandomStart = fixedStart;
-          state.ytPlayer.loadVideoById({ videoId: song.youtubeId, startSeconds: fixedStart });
-          return;
-        }
-
-        // Si ya tenemos duración y pedimos nueva parte o repetir parte
-        if (state.currentDurationSec && state.currentDurationSec > 0) {
-          if (forceNewRandom || state.currentRandomStart === null) {
-            state.currentRandomStart = computeRandomStart(state.currentDurationSec, forceNewRandom ? state.currentRandomStart : null);
-          }
-          safeYtUnmute();
-          state.ytPlayer.seekTo(state.currentRandomStart, true);
-          state.ytPlayer.playVideo();
-          return;
-        }
-
-        // Primera vez: silenciar temporalmente, cargar para leer duración real y luego saltar
-        try { state.ytPlayer.mute(); } catch {}
-        state.ytPlayer.loadVideoById({ videoId: song.youtubeId, startSeconds: 0 });
-        $('player-status-text').textContent = 'Buscando fragmento aleatorio...';
-
-        let elapsed = 0;
-        state.ytPollTimer = setInterval(() => {
-          elapsed += 100;
-          let dur = 0;
-          try { dur = Number(state.ytPlayer.getDuration()) || 0; } catch {}
-
-          if (dur > 0) {
-            clearYtTimers();
-            state.currentDurationSec = dur;
-            state.currentRandomStart = computeRandomStart(dur, null);
-            try { state.ytPlayer.seekTo(state.currentRandomStart, true); } catch {}
-            state.ytPendingUnmuteTimer = setTimeout(() => {
-              safeYtUnmute();
-              setVisualPlaying(true);
-            }, 150);
-          } else if (elapsed >= 3500) {
-            clearYtTimers();
-            const fallbackStart = Math.floor(20 + Math.random() * 56); // 20..75s
-            state.currentRandomStart = fallbackStart;
-            try { state.ytPlayer.seekTo(fallbackStart, true); } catch {}
-            safeYtUnmute();
+        const shouldPickRandom = state.randomStartEnabled && (forceNewRandom || state.lastStartSec === null);
+        if (!shouldPickRandom) {
+          const target = state.lastStartSec !== null ? state.lastStartSec : (Number(song.start) || 0);
+          state.lastStartSec = target;
+          try {
+            state.ytPlayer.unMute();
+            state.ytPlayer.setVolume(100);
+            state.ytPlayer.loadVideoById({ videoId: song.youtubeId, startSeconds: target });
             setVisualPlaying(true);
+          } catch {
+            showPlaybackError('No se pudo iniciar YouTube.', { youtubeId: song.youtubeId });
           }
-        }, 100);
+          return;
+        }
+
+        const seq = state.ytPollSeq;
+        $('player-status-text').textContent = 'Eligiendo fragmento aleatorio...';
+        try {
+          state.ytPlayer.mute();
+          state.ytPlayer.loadVideoById({ videoId: song.youtubeId, startSeconds: 0 });
+        } catch {
+          showPlaybackError('No se pudo cargar este video de YouTube.', { youtubeId: song.youtubeId });
+          return;
+        }
+
+        let tries = 0;
+        state.ytPollTimer = setInterval(() => {
+          if (seq !== state.ytPollSeq) {
+            clearYtPoll();
+            return;
+          }
+          tries += 1;
+          let dur = 0;
+          try {
+            dur = Number(state.ytPlayer.getDuration?.()) || 0;
+          } catch {}
+          if (dur > 10 || tries >= 20) {
+            clearYtPoll();
+            const startSec = dur > 10
+              ? computeRandomStart(dur, forceNewRandom ? state.lastStartSec : null)
+              : (Number(song.start) || 0);
+            state.lastStartSec = startSec;
+            try {
+              state.ytPlayer.seekTo(startSec, true);
+              state.ytPlayer.unMute();
+              state.ytPlayer.setVolume(100);
+              state.ytPlayer.playVideo();
+              setVisualPlaying(true);
+            } catch {
+              showPlaybackError('Error buscando parte aleatoria en YouTube.', { youtubeId: song.youtubeId });
+            }
+          }
+        }, 150);
       }
 
-      function playHtml5WithRandomStart(song, forceNewRandom = false) {
-        const startNow = () => {
-          const dur = html5Audio.duration;
-          if (state.randomStartEnabled && Number.isFinite(dur) && dur > 0) {
-            state.currentDurationSec = dur;
-            if (forceNewRandom || state.currentRandomStart === null) {
-              state.currentRandomStart = computeRandomStart(dur, forceNewRandom ? state.currentRandomStart : null);
-            }
-            html5Audio.currentTime = state.currentRandomStart;
+      async function playHtml5WithStart(song, forceNewRandom = false) {
+        try {
+          if (state.randomStartEnabled && (forceNewRandom || state.lastStartSec === null)) {
+            const dur = await waitForAudioMetadata(html5Audio);
+            const startSec = dur > 10
+              ? computeRandomStart(dur, forceNewRandom ? state.lastStartSec : null)
+              : (Number(song.start) || 0);
+            state.lastStartSec = startSec;
+            html5Audio.currentTime = startSec;
+          } else if (state.lastStartSec !== null) {
+            html5Audio.currentTime = state.lastStartSec;
           } else {
-            html5Audio.currentTime = Number(song.start) || 0;
+            const fixed = Number(song.start) || 0;
+            state.lastStartSec = fixed;
+            html5Audio.currentTime = fixed;
           }
-          html5Audio.play().catch(() => showToast('No se pudo reproducir el audio.', 'error'));
-        };
-
-        if (Number.isFinite(html5Audio.duration) && html5Audio.duration > 0) {
-          startNow();
-        } else {
-          const onMeta = () => {
-            html5Audio.removeEventListener('loadedmetadata', onMeta);
-            startNow();
-          };
-          html5Audio.addEventListener('loadedmetadata', onMeta);
-          html5Audio.play().catch(() => {});
+          await html5Audio.play();
+          setVisualPlaying(true);
+        } catch {
+          showPlaybackError('No se pudo reproducir el audio.');
         }
       }
 
@@ -1656,15 +1907,31 @@
 
         if (song.sourceType === 'spotify' && song.spotifyId) {
           const connected = Boolean(state.spotifyTokens && state.spotifyTokens.access_token);
-          if (connected && state.isPlaying) {
-            try {
+          if (!connected) {
+            window.open(`https://open.spotify.com/track/${song.spotifyId}`, '_blank', 'noopener');
+            setVisualPlaying(true);
+            return;
+          }
+          try {
+            if (state.isPlaying) {
               await spotifyPauseTrack();
               setVisualPlaying(false);
-            } catch (err) {
-              handleSpotifyPlaybackError(err, song);
+            } else {
+              $('player-error-box').classList.add('hidden');
+              if (state.lastStartSec === null) {
+                if (state.randomStartEnabled) {
+                  $('player-status-text').textContent = 'Eligiendo fragmento aleatorio...';
+                  const dur = await fetchSpotifyTrackDuration(song.spotifyId);
+                  state.lastStartSec = computeRandomStart(dur, null);
+                } else {
+                  state.lastStartSec = Number(song.start) || 0;
+                }
+              }
+              await spotifyPlayTrack(song.spotifyId, state.lastStartSec);
+              setVisualPlaying(true);
             }
-          } else {
-            await playSpotifySong(song, false);
+          } catch (err) {
+            handleSpotifyPlaybackError(err, song);
           }
           return;
         }
@@ -1677,17 +1944,14 @@
 
         if (song.sourceType === 'youtube') {
           if (state.isPlaying) {
-            clearYtTimers();
-            safeYtUnmute();
-            state.ytPlayer.pauseVideo();
-          } else if (state.currentRandomStart !== null && state.currentDurationSec) {
-            safeYtUnmute();
-            state.ytPlayer.playVideo();
+            clearYtPoll();
+            try { state.ytPlayer.pauseVideo(); } catch {}
+            setVisualPlaying(false);
           } else {
             playYouTubeWithRandomStart(song, false);
           }
         } else {
-          if (html5Audio.paused) playHtml5WithRandomStart(song, false);
+          if (html5Audio.paused) await playHtml5WithStart(song, false);
           else html5Audio.pause();
         }
       }
@@ -1695,33 +1959,60 @@
       async function jumpToOtherRandomPart() {
         const song = state.currentSong;
         if (!song) return;
-        if (!state.randomStartEnabled) {
-          showToast('Activa "Inicio aleatorio" para saltar a otra parte.', 'warning');
+        $('player-error-box').classList.add('hidden');
+
+        if (song.sourceType === 'spotify' && song.spotifyId) {
+          const connected = Boolean(state.spotifyTokens && state.spotifyTokens.access_token);
+          if (!connected) {
+            state.currentRandomHintPct = pickRandomHintPercent(state.currentRandomHintPct);
+            updateDjHintUI();
+            showToast(`Nuevo salto sugerido: ~${state.currentRandomHintPct}%`, 'info');
+            return;
+          }
+          try {
+            $('player-status-text').textContent = 'Saltando a otra parte...';
+            const dur = await fetchSpotifyTrackDuration(song.spotifyId);
+            const newStart = computeRandomStart(dur, state.lastStartSec);
+            state.lastStartSec = newStart;
+            await spotifyPlayTrack(song.spotifyId, newStart);
+            setVisualPlaying(true);
+          } catch (err) {
+            handleSpotifyPlaybackError(err, song);
+          }
           return;
         }
 
-        if (song.sourceType === 'spotify' && song.spotifyId) {
-          await playSpotifySong(song, true);
-        } else if (song.sourceType === 'youtube') {
-          playYouTubeWithRandomStart(song, true);
-        } else if (isSongAudioReady(song)) {
-          playHtml5WithRandomStart(song, true);
-        } else {
+        if (!isSongAudioReady(song)) {
           state.isDemoSimulating = true;
           setVisualPlaying(true);
-          showToast('Nuevo fragmento simulado (demo).', 'info');
+          showToast('Simulando otra parte aleatoria (demo).', 'info');
+          return;
+        }
+
+        if (song.sourceType === 'youtube') {
+          if (!state.ytReady || !state.ytPlayer) return;
+          const prevFlag = state.randomStartEnabled;
+          state.randomStartEnabled = true;
+          playYouTubeWithRandomStart(song, true);
+          state.randomStartEnabled = prevFlag;
+        } else {
+          const dur = await waitForAudioMetadata(html5Audio);
+          const newStart = dur > 10 ? computeRandomStart(dur, state.lastStartSec) : 0;
+          state.lastStartSec = newStart;
+          html5Audio.currentTime = newStart;
+          html5Audio.play().catch(() => {});
+          setVisualPlaying(true);
         }
       }
 
       async function repeatCurrentPart() {
         const song = state.currentSong;
         if (!song) return;
-        const target = state.randomStartEnabled && state.currentRandomStart !== null
-          ? state.currentRandomStart
-          : (Number(song.start) || 0);
+        $('player-error-box').classList.add('hidden');
+        const target = state.lastStartSec !== null ? state.lastStartSec : (Number(song.start) || 0);
 
         if (song.sourceType === 'spotify' && song.spotifyId) {
-          if (state.spotifyTokens && state.spotifyTokens.access_token) {
+          if (state.spotifyTokens?.access_token) {
             try {
               await spotifyPlayTrack(song.spotifyId, target);
               setVisualPlaying(true);
@@ -1733,18 +2024,25 @@
           }
           return;
         }
+
         if (!isSongAudioReady(song)) {
           state.isDemoSimulating = true;
           setVisualPlaying(true);
           return;
         }
+
         if (song.sourceType === 'youtube' && state.ytReady && state.ytPlayer) {
-          safeYtUnmute();
-          state.ytPlayer.seekTo(target, true);
-          state.ytPlayer.playVideo();
+          try {
+            state.ytPlayer.seekTo(target, true);
+            state.ytPlayer.unMute();
+            state.ytPlayer.setVolume(100);
+            state.ytPlayer.playVideo();
+            setVisualPlaying(true);
+          } catch {}
         } else {
           html5Audio.currentTime = target;
           html5Audio.play().catch(() => {});
+          setVisualPlaying(true);
         }
       }
 
@@ -1764,10 +2062,9 @@
       });
 
       // -------------------------------------------------------------------
-      // NAVEGACIÓN DE PESTAÑAS (pausa audio al salir de Jugar)
+      // NAVEGACIÓN DE PESTAÑAS
       // -------------------------------------------------------------------
       function switchTab(tabName) {
-        if (tabName !== 'play') stopAllAudio();
         document.querySelectorAll('.nav-tab').forEach((btn) => {
           const active = btn.dataset.tab === tabName;
           btn.className = `nav-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -1779,10 +2076,724 @@
         $('tab-play').classList.toggle('hidden', tabName !== 'play');
         $('tab-songs').classList.toggle('hidden', tabName !== 'songs');
         $('tab-rules').classList.toggle('hidden', tabName !== 'rules');
-        if (tabName === 'songs') renderSongsList();
-        if (tabName === 'play') updateDeckCounts();
+        if (tabName === 'songs') {
+          renderSongsList();
+          updateSpotifyToolsUI();
+        }
+        if (tabName === 'play') {
+          updateDeckCounts();
+          updateLiveSpotifyBanner();
+        }
       }
       document.querySelectorAll('.nav-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      // -------------------------------------------------------------------
+      // FUENTES SPOTIFY EN VIVO (SIN SUBIR CSV/JSON)
+      // -------------------------------------------------------------------
+      const LIVE_MODES = new Set(['spotify_liked', 'spotify_top', 'spotify_random', 'spotify_playlists']);
+
+      const LIVE_ERA_RANGES = {
+        all: { min: 1950, max: 2026, short: '1950–2026' },
+        classic: { min: 1950, max: 1979, short: '50s–70s' },
+        '80s90s': { min: 1980, max: 1999, short: '80s–90s' },
+        '00s10s': { min: 2000, max: 2019, short: '00s–10s' },
+        '2020s': { min: 2020, max: 2026, short: '2020–26' },
+      };
+
+      // Catálogo amplio de géneros y consultas con rango realista de años por idioma
+      const LIVE_GENRES = {
+        latinas: [
+          {
+            id: 'pop_latino',
+            label: 'Pop Latino y Balada',
+            short: 'Pop Latino',
+            queries: [
+              { q: 'amor genre:"latin pop"', min: 1970, max: 2026, wideOffset: 8 },
+              { q: 'corazon genre:"latin pop"', min: 1975, max: 2026, wideOffset: 7 },
+              { q: 'noche genre:"latin pop"', min: 1980, max: 2026, wideOffset: 7 },
+              { q: 'vida genre:"latin pop"', min: 1980, max: 2026, wideOffset: 7 },
+              { q: 'siempre genre:"latin pop"', min: 1975, max: 2026, wideOffset: 6 },
+              { q: 'beso genre:"latin pop"', min: 1990, max: 2026, wideOffset: 6 },
+              { q: 'quiero genre:balada', min: 1965, max: 2015, wideOffset: 5 },
+              { q: 'balada amor', min: 1965, max: 2010, wideOffset: 5 },
+            ],
+          },
+          {
+            id: 'urbano',
+            label: 'Reggaetón, Trap y Urbano',
+            short: 'Urbano',
+            queries: [
+              { q: 'genre:reggaeton', min: 2001, max: 2026, wideOffset: 9 },
+              { q: 'noche genre:reggaeton', min: 2003, max: 2026, wideOffset: 7 },
+              { q: 'bailar genre:reggaeton', min: 2004, max: 2026, wideOffset: 6 },
+              { q: 'genre:"trap latino"', min: 2015, max: 2026, wideOffset: 8 },
+              { q: 'genre:"latin hip hop"', min: 1998, max: 2026, wideOffset: 6 },
+              { q: 'dembow', min: 2010, max: 2026, wideOffset: 5 },
+            ],
+          },
+          {
+            id: 'tropical',
+            label: 'Salsa, Bachata y Merengue',
+            short: 'Tropical',
+            queries: [
+              { q: 'genre:salsa', min: 1965, max: 2026, wideOffset: 8 },
+              { q: 'amor genre:salsa', min: 1970, max: 2026, wideOffset: 6 },
+              { q: 'genre:bachata', min: 1990, max: 2026, wideOffset: 8 },
+              { q: 'amor genre:bachata', min: 1995, max: 2026, wideOffset: 6 },
+              { q: 'genre:merengue', min: 1975, max: 2026, wideOffset: 7 },
+              { q: 'genre:mambo', min: 1950, max: 1985, wideOffset: 4 },
+            ],
+          },
+          {
+            id: 'cumbia',
+            label: 'Cumbia y Vallenato',
+            short: 'Cumbia',
+            queries: [
+              { q: 'genre:cumbia', min: 1965, max: 2026, wideOffset: 8 },
+              { q: 'cumbia amor', min: 1970, max: 2026, wideOffset: 6 },
+              { q: 'genre:vallenato', min: 1970, max: 2026, wideOffset: 7 },
+              { q: 'cumbia sonidera', min: 1990, max: 2026, wideOffset: 5 },
+            ],
+          },
+          {
+            id: 'regional',
+            label: 'Regional Mexicano (Banda, Ranchera, Corridos)',
+            short: 'Regional MX',
+            queries: [
+              { q: 'genre:banda', min: 1985, max: 2026, wideOffset: 8 },
+              { q: 'genre:ranchera', min: 1950, max: 2026, wideOffset: 8 },
+              { q: 'genre:mariachi', min: 1950, max: 2026, wideOffset: 6 },
+              { q: 'genre:corrido', min: 1970, max: 2026, wideOffset: 8 },
+              { q: 'genre:norteno', min: 1970, max: 2026, wideOffset: 7 },
+              { q: 'genre:grupero', min: 1975, max: 2015, wideOffset: 6 },
+              { q: 'corridos tumbados', min: 2019, max: 2026, wideOffset: 6 },
+            ],
+          },
+          {
+            id: 'rock_es',
+            label: 'Rock en Español y Alternativo',
+            short: 'Rock ES',
+            queries: [
+              { q: 'genre:"rock en espanol"', min: 1970, max: 2026, wideOffset: 8 },
+              { q: 'genre:"latin rock"', min: 1970, max: 2026, wideOffset: 7 },
+              { q: 'genre:"latin alternative"', min: 1990, max: 2026, wideOffset: 7 },
+              { q: 'genre:"argentine rock"', min: 1970, max: 2026, wideOffset: 6 },
+              { q: 'rock espanol', min: 1980, max: 2026, wideOffset: 6 },
+            ],
+          },
+          {
+            id: 'clasicos_es',
+            label: 'Bolero, Trova y Clásicos',
+            short: 'Bolero/Trova',
+            queries: [
+              { q: 'genre:bolero', min: 1950, max: 2015, wideOffset: 7 },
+              { q: 'bolero amor', min: 1950, max: 2005, wideOffset: 5 },
+              { q: 'genre:trova', min: 1965, max: 2026, wideOffset: 5 },
+              { q: 'serenata amor', min: 1950, max: 2000, wideOffset: 4 },
+            ],
+          },
+        ],
+        en: [
+          {
+            id: 'pop',
+            label: 'Pop',
+            short: 'Pop',
+            queries: [
+              { q: 'love genre:pop', min: 1958, max: 2026, wideOffset: 9 },
+              { q: 'baby genre:pop', min: 1960, max: 2026, wideOffset: 8 },
+              { q: 'night genre:pop', min: 1970, max: 2026, wideOffset: 8 },
+              { q: 'heart genre:pop', min: 1970, max: 2026, wideOffset: 8 },
+              { q: 'summer genre:pop', min: 1965, max: 2026, wideOffset: 6 },
+              { q: 'dream genre:"synth-pop"', min: 1978, max: 2026, wideOffset: 6 },
+            ],
+          },
+          {
+            id: 'rock',
+            label: 'Rock y Clásicos',
+            short: 'Rock',
+            queries: [
+              { q: 'rock genre:"classic rock"', min: 1960, max: 2005, wideOffset: 9 },
+              { q: 'love genre:rock', min: 1955, max: 2026, wideOffset: 8 },
+              { q: 'night genre:"hard rock"', min: 1968, max: 2026, wideOffset: 7 },
+              { q: 'road genre:rock', min: 1965, max: 2026, wideOffset: 7 },
+              { q: 'fire genre:"classic rock"', min: 1964, max: 2000, wideOffset: 6 },
+              { q: 'time genre:"soft rock"', min: 1968, max: 2005, wideOffset: 6 },
+              { q: 'baby genre:"rock-n-roll"', min: 1950, max: 1975, wideOffset: 5 },
+            ],
+          },
+          {
+            id: 'hiphop',
+            label: 'Hip-Hop y Rap',
+            short: 'Hip-Hop',
+            queries: [
+              { q: 'city genre:"hip hop"', min: 1982, max: 2026, wideOffset: 8 },
+              { q: 'money genre:rap', min: 1988, max: 2026, wideOffset: 8 },
+              { q: 'life genre:"hip hop"', min: 1985, max: 2026, wideOffset: 8 },
+              { q: 'night genre:rap', min: 1990, max: 2026, wideOffset: 7 },
+              { q: 'real genre:"hip hop"', min: 1990, max: 2026, wideOffset: 6 },
+            ],
+          },
+          {
+            id: 'rnb_soul',
+            label: 'R&B, Soul y Funk',
+            short: 'R&B / Soul',
+            queries: [
+              { q: 'love genre:soul', min: 1955, max: 2026, wideOffset: 8 },
+              { q: 'baby genre:r-n-b', min: 1975, max: 2026, wideOffset: 8 },
+              { q: 'feel genre:funk', min: 1965, max: 2026, wideOffset: 7 },
+              { q: 'heart genre:motown', min: 1959, max: 1985, wideOffset: 6 },
+              { q: 'sweet genre:r-n-b', min: 1980, max: 2026, wideOffset: 6 },
+            ],
+          },
+          {
+            id: 'indie_alt',
+            label: 'Indie, Alternativo y Grunge',
+            short: 'Indie / Alt',
+            queries: [
+              { q: 'genre:indie', min: 1990, max: 2026, wideOffset: 8 },
+              { q: 'time genre:alternative', min: 1985, max: 2026, wideOffset: 8 },
+              { q: 'genre:grunge', min: 1988, max: 2005, wideOffset: 6 },
+              { q: 'genre:britpop', min: 1991, max: 2008, wideOffset: 6 },
+              { q: 'genre:"new wave"', min: 1978, max: 1995, wideOffset: 6 },
+              { q: 'love genre:"indie rock"', min: 1995, max: 2026, wideOffset: 6 },
+            ],
+          },
+          {
+            id: 'electronic',
+            label: 'Electrónica, Dance y Disco',
+            short: 'Dance / Disco',
+            queries: [
+              { q: 'night genre:disco', min: 1973, max: 1989, wideOffset: 7 },
+              { q: 'dance genre:electronic', min: 1988, max: 2026, wideOffset: 8 },
+              { q: 'love genre:house', min: 1988, max: 2026, wideOffset: 7 },
+              { q: 'night genre:edm', min: 2008, max: 2026, wideOffset: 7 },
+              { q: 'dance genre:dance', min: 1985, max: 2026, wideOffset: 7 },
+            ],
+          },
+          {
+            id: 'metal_punk',
+            label: 'Metal y Punk',
+            short: 'Metal / Punk',
+            queries: [
+              { q: 'genre:"heavy metal"', min: 1970, max: 2026, wideOffset: 7 },
+              { q: 'genre:metal', min: 1975, max: 2026, wideOffset: 7 },
+              { q: 'genre:punk', min: 1974, max: 2026, wideOffset: 7 },
+              { q: 'genre:"pop punk"', min: 1994, max: 2026, wideOffset: 7 },
+            ],
+          },
+          {
+            id: 'country_folk',
+            label: 'Country, Folk y Blues',
+            short: 'Country / Folk',
+            queries: [
+              { q: 'road genre:country', min: 1955, max: 2026, wideOffset: 7 },
+              { q: 'heart genre:country', min: 1960, max: 2026, wideOffset: 7 },
+              { q: 'home genre:folk', min: 1955, max: 2026, wideOffset: 6 },
+              { q: 'blue genre:blues', min: 1950, max: 2026, wideOffset: 6 },
+            ],
+          },
+          {
+            id: 'jazz_reggae',
+            label: 'Jazz y Reggae',
+            short: 'Jazz / Reggae',
+            queries: [
+              { q: 'blue genre:jazz', min: 1950, max: 2026, wideOffset: 7 },
+              { q: 'genre:swing', min: 1950, max: 1970, wideOffset: 5 },
+              { q: 'love genre:reggae', min: 1965, max: 2026, wideOffset: 7 },
+              { q: 'genre:reggae', min: 1968, max: 2026, wideOffset: 7 },
+            ],
+          },
+        ],
+      };
+
+      const LIVE_FALLBACK_QUERIES = {
+        latinas: ['amor', 'corazon', 'noche', 'vida', 'cumbia', 'salsa', 'reggaeton', 'ranchera'],
+        en: ['love', 'heart', 'night', 'baby', 'time', 'dream', 'world', 'forever'],
+      };
+
+      function isLiveSpotifyMode(mode) {
+        return LIVE_MODES.has(mode);
+      }
+
+      function populateLiveGenreSelect() {
+        const sel = $('spotify-live-genre');
+        if (!sel) return;
+        sel.innerHTML = '';
+
+        const optAll = document.createElement('option');
+        optAll.value = 'all';
+        optAll.textContent = state.liveLang === 'latinas'
+          ? 'Género: Latinas de todo tipo'
+          : state.liveLang === 'en'
+            ? 'Género: Inglés de todo tipo'
+            : 'Género: Todo tipo (Latinas + Inglés)';
+        sel.appendChild(optAll);
+
+        if (state.liveLang === 'latinas' || state.liveLang === 'en') {
+          const list = LIVE_GENRES[state.liveLang] || [];
+          list.forEach((g) => {
+            const opt = document.createElement('option');
+            opt.value = g.id;
+            opt.textContent = `Género: ${g.label}`;
+            sel.appendChild(opt);
+          });
+          if (state.liveGenre !== 'all' && !list.some((g) => g.id === state.liveGenre)) {
+            state.liveGenre = 'all';
+          }
+        } else {
+          state.liveGenre = 'all';
+        }
+        sel.value = state.liveGenre;
+      }
+
+      function updateLiveControlsUI() {
+        const isRandom = state.deckFilter === 'spotify_random';
+        const subfilters = $('spotify-live-subfilters');
+        if (subfilters) subfilters.classList.toggle('hidden', !isRandom);
+
+        const eraSel = $('spotify-live-era');
+        if (eraSel) eraSel.value = state.liveEra;
+
+        const genreSel = $('spotify-live-genre');
+        if (genreSel) {
+          genreSel.value = state.liveGenre;
+          genreSel.disabled = state.liveLang === 'mix';
+          genreSel.classList.toggle('opacity-60', state.liveLang === 'mix');
+        }
+
+        const activeStyles = {
+          latinas: 'bg-gradient-to-r from-magenta to-amberx text-night border-transparent shadow',
+          en: 'bg-gradient-to-r from-cyanx to-teal-300 text-night border-transparent shadow',
+          mix: 'bg-spotify text-night border-transparent shadow',
+        };
+        document.querySelectorAll('.live-lang-btn').forEach((btn) => {
+          const lang = btn.dataset.liveLang;
+          const active = isRandom && state.liveLang === lang;
+          btn.className = `live-lang-btn py-2 px-2 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
+            active
+              ? activeStyles[lang]
+              : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/75'
+          }`;
+        });
+      }
+
+      function getRequiredScopeForMode(mode) {
+        if (mode === 'spotify_liked') return 'user-library-read';
+        if (mode === 'spotify_top') return 'user-top-read';
+        if (mode === 'spotify_playlists') return 'playlist-read-private';
+        return null;
+      }
+
+      function isMissingScopeForMode(mode) {
+        const needed = getRequiredScopeForMode(mode);
+        if (!needed) return false;
+        const scopeStr = state.spotifyTokens?.scope || '';
+        return Boolean(scopeStr) && !scopeStr.includes(needed);
+      }
+
+      // Actualiza controles de idioma/década y banner de permisos/conexión para fuentes en vivo
+      function updateLiveSpotifyBanner(overrideMsg = '') {
+        updateLiveControlsUI();
+        const banner = $('live-spotify-banner');
+        const textEl = $('live-spotify-banner-text');
+        const btn = $('btn-live-spotify-action');
+        if (!banner || !textEl || !btn) return;
+
+        if (!isLiveSpotifyMode(state.deckFilter)) {
+          banner.classList.add('hidden');
+          return;
+        }
+
+        const connected = Boolean(state.spotifyTokens && state.spotifyTokens.access_token);
+        if (!connected) {
+          textEl.textContent = overrideMsg || 'Conecta tu cuenta de Spotify para reproducir canciones al azar sin subir CSV ni JSON.';
+          btn.textContent = 'Conectar Spotify';
+          btn.onclick = openSpotifyModal;
+          banner.classList.remove('hidden');
+          return;
+        }
+
+        if (isMissingScopeForMode(state.deckFilter) || overrideMsg) {
+          textEl.textContent = overrideMsg || 'Esta fuente necesita un permiso adicional de lectura de Spotify. Pulsa para volver a autorizar una vez.';
+          btn.textContent = 'Autorizar permisos';
+          btn.onclick = () => {
+            if (state.spotifyClientId) startSpotifyLogin();
+            else openSpotifyModal();
+          };
+          banner.classList.remove('hidden');
+          return;
+        }
+
+        banner.classList.add('hidden');
+      }
+
+      function resetLiveSpotifyCaches() {
+        state.usedSpotifyIds.clear();
+        state.liveLikedTotal = null;
+        state.liveLikedBuffer = [];
+        state.liveTopPool = [];
+        state.liveTopLoaded = false;
+        state.liveSearchBuffer = [];
+        state.livePlaylistCache.clear();
+      }
+
+      function isPlayableLiveTrack(track, minDurMs = 30000, filterAvoid = false, langHint = null) {
+        if (!track || !track.id || track.is_local) return false;
+        if (track.type && track.type !== 'track') return false;
+        if (state.usedSpotifyIds.has(track.id)) return false;
+        if (Number.isFinite(track.duration_ms) && track.duration_ms < minDurMs) return false;
+        if (filterAvoid) {
+          const normTitle = normalizeMatchText(track.name);
+          const avoid = ['karaoke', 'tribute', 'cover', 'made famous', 'lullaby', '8 bit', 'white noise', 'rain sounds', 'sleep music', 'ringtone', 'backing track', 'instrumental version', 'sped up', 'slowed'];
+          if (avoid.some((term) => normTitle.includes(term))) return false;
+          // Filtro suave para evitar títulos claramente en español cuando se eligió "En inglés"
+          if (langHint === 'en' && /[ñ¿¡]/i.test(String(track.name || ''))) return false;
+        }
+        return true;
+      }
+
+      function spotifyTrackToHitsterSong(track) {
+        const yearMatch = String(track.album?.release_date || '').match(/^(\d{4})/);
+        const year = yearMatch ? parseInt(yearMatch[1], 10) : 2000;
+        const artist = (track.artists || []).map((a) => a.name).filter(Boolean).join(', ') || 'Desconocido';
+        if (Number.isFinite(track.duration_ms) && track.duration_ms > 0) {
+          state.spotifyDurationCache.set(track.id, track.duration_ms / 1000);
+        }
+        return {
+          id: 'live-' + track.id,
+          title: String(track.name || 'Sin título').trim(),
+          artist: artist.trim(),
+          year,
+          start: 0,
+          sourceType: 'spotify',
+          spotifyId: track.id,
+          spotifyUrl: `https://open.spotify.com/track/${track.id}`,
+          youtubeUrl: '',
+          youtubeId: '',
+          directUrl: '',
+          isLiveSpotify: true,
+        };
+      }
+
+      function buildRandomCatalogQuery(attempt = 0) {
+        const targetLang = state.liveLang === 'mix'
+          ? (Math.random() < 0.5 ? 'latinas' : 'en')
+          : state.liveLang;
+        const era = LIVE_ERA_RANGES[state.liveEra] || LIVE_ERA_RANGES.all;
+        const genreList = LIVE_GENRES[targetLang] || LIVE_GENRES.latinas;
+
+        // En el último intento usa un respaldo amplio para evitar quedarse sin resultados
+        if (attempt >= 4) {
+          const fbWords = LIVE_FALLBACK_QUERIES[targetLang] || LIVE_FALLBACK_QUERIES.latinas;
+          const word = fbWords[Math.floor(Math.random() * fbWords.length)];
+          return {
+            q: `${word} year:${era.min}-${era.max}`,
+            offset: 0,
+            langHint: null,
+          };
+        }
+
+        const chosenGenreList = state.liveGenre !== 'all' && state.liveLang !== 'mix'
+          ? genreList.filter((g) => g.id === state.liveGenre)
+          : genreList;
+        const allQueries = (chosenGenreList.length ? chosenGenreList : genreList).flatMap((g) => g.queries);
+
+        // Prioriza plantillas cuyo rango natural de años coincide con la época elegida
+        const compatible = allQueries.filter((tpl) => Math.max(tpl.min, era.min) <= Math.min(tpl.max, era.max));
+        const pool = compatible.length > 0 ? compatible : allQueries;
+        const tpl = pool[Math.floor(Math.random() * pool.length)];
+
+        let yMin = Math.max(tpl.min, era.min);
+        let yMax = Math.min(tpl.max, era.max);
+        if (yMin > yMax) {
+          yMin = tpl.min;
+          yMax = tpl.max;
+        }
+
+        // Toma una ventana aleatoria dentro del rango para dar variedad real entre décadas
+        const span = yMax - yMin;
+        if (span > 12) {
+          const winSize = 5 + Math.floor(Math.random() * 6); // 5 a 10 años
+          const winStart = yMin + Math.floor(Math.random() * (span - winSize + 1));
+          yMin = winStart;
+          yMax = winStart + winSize;
+        }
+
+        const yearExpr = yMin === yMax ? `year:${yMin}` : `year:${yMin}-${yMax}`;
+        const maxSteps = Math.max(2, Number(tpl.wideOffset) || 6);
+        const offset = attempt >= 3 ? 0 : Math.floor(Math.random() * maxSteps) * 10;
+
+        return {
+          q: `${tpl.q} ${yearExpr}`,
+          offset,
+          langHint: targetLang,
+        };
+      }
+
+      // Fuente 1: Tus Me Gusta (GET /v1/me/tracks) con saltos aleatorios y buffer de 20
+      async function fetchRandomFromLiked() {
+        while (state.liveLikedBuffer.length > 0) {
+          const cand = state.liveLikedBuffer.pop();
+          if (isPlayableLiveTrack(cand, 30000, false)) return { song: spotifyTrackToHitsterSong(cand) };
+        }
+
+        if (state.liveLikedTotal === null) {
+          const metaRes = await spotifyFetch('https://api.spotify.com/v1/me/tracks?limit=1');
+          const meta = await metaRes.json();
+          state.liveLikedTotal = Number(meta?.total) || 0;
+        }
+
+        if (state.liveLikedTotal === 0) {
+          return { empty: true, msg: 'No tienes canciones guardadas en "Tus Me Gusta" en Spotify.' };
+        }
+
+        const maxOffset = Math.max(0, state.liveLikedTotal - 20);
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const offset = maxOffset > 0 ? Math.floor(Math.random() * (maxOffset + 1)) : 0;
+          const res = await spotifyFetch(`https://api.spotify.com/v1/me/tracks?limit=20&offset=${offset}`);
+          const data = await res.json();
+          if (Number.isFinite(data?.total)) state.liveLikedTotal = data.total;
+          const tracks = (data?.items || []).map((i) => i?.track).filter((t) => isPlayableLiveTrack(t, 30000, false));
+          if (tracks.length > 0) {
+            const shuffled = shuffle(tracks);
+            const chosen = shuffled.pop();
+            state.liveLikedBuffer.push(...shuffled);
+            return { song: spotifyTrackToHitsterSong(chosen) };
+          }
+        }
+        return { exhausted: true };
+      }
+
+      // Fuente 2: Tus más escuchadas (GET /v1/me/top/tracks en 3 rangos temporales)
+      async function fetchRandomFromTop() {
+        if (!state.liveTopLoaded) {
+          const ranges = ['short_term', 'medium_term', 'long_term'];
+          const seen = new Set();
+          const collected = [];
+          for (const tr of ranges) {
+            try {
+              const res = await spotifyFetch(`https://api.spotify.com/v1/me/top/tracks?time_range=${tr}&limit=50`);
+              const data = await res.json();
+              for (const t of data?.items || []) {
+                if (t && t.id && !seen.has(t.id)) {
+                  seen.add(t.id);
+                  collected.push(t);
+                }
+              }
+            } catch (err) {
+              if (err.status === 401 || err.status === 403) throw err;
+            }
+          }
+          state.liveTopPool = shuffle(collected);
+          state.liveTopLoaded = true;
+        }
+
+        if (state.liveTopPool.length === 0) {
+          return { empty: true, msg: 'Spotify aún no tiene suficientes canciones en tu historial de más escuchadas.' };
+        }
+
+        const unused = state.liveTopPool.filter((t) => isPlayableLiveTrack(t, 30000, false));
+        if (unused.length === 0) return { exhausted: true };
+        const chosen = unused[Math.floor(Math.random() * unused.length)];
+        return { song: spotifyTrackToHitsterSong(chosen) };
+      }
+
+      // Fuente 3: Pistas al azar cruzando tus propias playlists (GET /v1/me/playlists + /items)
+      async function fetchRandomFromUserPlaylists() {
+        if (!state.spotifyPlaylists.length) {
+          let nextUrl = 'https://api.spotify.com/v1/me/playlists?limit=50';
+          let pages = 0;
+          const all = [];
+          while (nextUrl && pages < 2) {
+            const res = await spotifyFetch(nextUrl);
+            const data = await res.json();
+            all.push(...(data?.items || []).filter((p) => p && p.id));
+            nextUrl = data?.next || null;
+            pages++;
+          }
+          state.spotifyPlaylists = all;
+        }
+
+        const candidates = state.spotifyPlaylists.filter((p) => {
+          const cached = state.livePlaylistCache.get(p.id);
+          if (cached?.bad) return false;
+          const total = p.items?.total ?? p.tracks?.total;
+          return !Number.isFinite(total) || total > 0;
+        });
+
+        if (candidates.length === 0) {
+          return { empty: true, msg: 'No se encontraron playlists reproducibles en tu cuenta de Spotify.' };
+        }
+
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const pl = candidates[Math.floor(Math.random() * candidates.length)];
+          const cache = state.livePlaylistCache.get(pl.id) || { tracks: [], bad: false };
+
+          while (cache.tracks.length > 0) {
+            const t = cache.tracks.pop();
+            if (isPlayableLiveTrack(t, 30000, false)) {
+              state.livePlaylistCache.set(pl.id, cache);
+              return { song: spotifyTrackToHitsterSong(t) };
+            }
+          }
+
+          const total = pl.items?.total ?? pl.tracks?.total ?? 0;
+          const maxOffset = total > 50 ? total - 50 : 0;
+          const offset = maxOffset > 0 ? Math.floor(Math.random() * (maxOffset + 1)) : 0;
+          let res;
+          try {
+            res = await spotifyFetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(pl.id)}/items?limit=50&offset=${offset}`);
+          } catch (err) {
+            if (err.status === 404) {
+              try {
+                res = await spotifyFetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(pl.id)}/tracks?limit=50&offset=${offset}`);
+              } catch (err2) {
+                if (err2.status === 403 || err2.status === 404) {
+                  cache.bad = true;
+                  state.livePlaylistCache.set(pl.id, cache);
+                  continue;
+                }
+                throw err2;
+              }
+            } else if (err.status === 403) {
+              cache.bad = true;
+              state.livePlaylistCache.set(pl.id, cache);
+              continue;
+            } else {
+              throw err;
+            }
+          }
+
+          const data = await res.json();
+          const tracks = (data?.items || [])
+            .map((entry) => entry && (entry.item || entry.track))
+            .filter((t) => isPlayableLiveTrack(t, 30000, false));
+
+          if (tracks.length > 0) {
+            const shuffled = shuffle(tracks);
+            const chosen = shuffled.pop();
+            cache.tracks = shuffled.slice(0, 12);
+            state.livePlaylistCache.set(pl.id, cache);
+            return { song: spotifyTrackToHitsterSong(chosen) };
+          }
+        }
+        return { exhausted: true };
+      }
+
+      // Fuente 4: Descubrimiento del catálogo global (GET /v1/search con limit=10)
+      async function fetchRandomFromCatalog() {
+        while (state.liveSearchBuffer.length > 0) {
+          const cand = state.liveSearchBuffer.pop();
+          if (isPlayableLiveTrack(cand, 45000, true, state.liveLang)) return { song: spotifyTrackToHitsterSong(cand) };
+        }
+
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const { q, offset, langHint } = buildRandomCatalogQuery(attempt);
+          const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track&limit=10&offset=${offset}`;
+          let res;
+          try {
+            res = await spotifyFetch(url);
+          } catch (err) {
+            if (err.status === 429 && err.reason !== 'QUOTA_EXCEEDED' && attempt === 0) {
+              await sleepMs((err.retryAfter > 0 ? Math.min(err.retryAfter, 5) : 2) * 1000);
+              res = await spotifyFetch(url);
+            } else {
+              throw err;
+            }
+          }
+          const data = await res.json();
+          const tracks = (data?.tracks?.items || []).filter((t) => isPlayableLiveTrack(t, 45000, true, langHint));
+          if (tracks.length > 0) {
+            const shuffled = shuffle(tracks);
+            const chosen = shuffled.pop();
+            state.liveSearchBuffer = shuffled.slice(0, 2);
+            return { song: spotifyTrackToHitsterSong(chosen) };
+          }
+        }
+        return { exhausted: true };
+      }
+
+      async function loadNextLiveSpotifySong(seq) {
+        updateLiveSpotifyBanner();
+        const connected = Boolean(state.spotifyTokens && state.spotifyTokens.access_token);
+        if (!connected) {
+          stopAllAudio();
+          state.currentSong = null;
+          updateRoundBadge();
+          $('player-status-text').textContent = 'Conecta tu cuenta en Spotify para sacar canciones en vivo.';
+          return;
+        }
+        if (isMissingScopeForMode(state.deckFilter)) {
+          stopAllAudio();
+          state.currentSong = null;
+          updateRoundBadge();
+          $('player-status-text').textContent = 'Pulsa "Autorizar permisos" arriba para usar esta fuente.';
+          return;
+        }
+
+        stopAllAudio();
+        setLiveButtonsBusy(true);
+        $('player-status-text').textContent = 'Buscando canción aleatoria en Spotify...';
+
+        try {
+          let result;
+          if (state.deckFilter === 'spotify_liked') result = await fetchRandomFromLiked();
+          else if (state.deckFilter === 'spotify_top') result = await fetchRandomFromTop();
+          else if (state.deckFilter === 'spotify_playlists') result = await fetchRandomFromUserPlaylists();
+          else result = await fetchRandomFromCatalog();
+
+          if (seq !== state.liveFetchSeq) return;
+
+          if (result?.empty) {
+            state.currentSong = null;
+            updateRoundBadge();
+            $('player-status-text').textContent = result.msg;
+            showToast(result.msg, 'warning');
+            return;
+          }
+          if (result?.exhausted) {
+            openModal({
+              title: 'Sin canciones nuevas en esta tanda',
+              message: 'Ya salieron las canciones disponibles en este modo. ¿Limpiamos las usadas para seguir jugando?',
+              confirmText: 'Reiniciar tanda',
+              onConfirm: () => {
+                state.usedSpotifyIds.clear();
+                state.liveLikedBuffer = [];
+                state.liveSearchBuffer = [];
+                loadNextRandomSong();
+              },
+            });
+            return;
+          }
+          if (result?.song) {
+            state.usedSpotifyIds.add(result.song.spotifyId);
+            state.round += 1;
+            state.currentSong = result.song;
+            updateRoundBadge();
+            loadCurrentSongAudio(result.song);
+          }
+        } catch (err) {
+          if (seq !== state.liveFetchSeq) return;
+          if (err.status === 401) {
+            $('player-status-text').textContent = 'Tu sesión de Spotify venció. Reconecta tu cuenta.';
+            openSpotifyModal();
+          } else if (err.status === 403) {
+            updateLiveSpotifyBanner('Spotify pidió permiso adicional (error 403). Pulsa "Autorizar permisos" o cambia a Catálogo al azar.');
+            $('player-status-text').textContent = 'Falta permiso de Spotify (403).';
+          } else if (err.status === 429) {
+            const msg = err.reason === 'QUOTA_EXCEEDED'
+              ? 'Se alcanzó la cuota temporal de Spotify API. Espera un momento o cambia a "Mi lista".'
+              : 'Límite temporal de solicitudes (429). Espera unos segundos y pulsa Siguiente.';
+            $('player-status-text').textContent = msg;
+            showToast(msg, 'warning');
+          } else {
+            $('player-status-text').textContent = `No se pudo cargar canción de Spotify (${err.message}).`;
+            showToast(`Error cargando canción de Spotify: ${err.message}`, 'error');
+          }
+        } finally {
+          if (seq === state.liveFetchSeq) setLiveButtonsBusy(false);
+        }
+      }
 
       // -------------------------------------------------------------------
       // LÓGICA DE MODO LIBRE (SIN JUGADORES NI LÍNEA DEL TIEMPO)
@@ -1797,14 +2808,20 @@
       }
 
       function rebuildDeck(resetHistory = false) {
-        const pool = state.deckFilter === 'ready' ? state.songs.filter(isSongAudioReady) : [...state.songs];
-        state.deckPool = shuffle(pool);
         state.usedIds = new Set();
         state.round = 0;
         if (resetHistory) {
           state.history = [];
           renderHistory();
+          resetLiveSpotifyCaches();
         }
+        if (!isLiveSpotifyMode(state.deckFilter)) {
+          const pool = state.deckFilter === 'ready' ? state.songs.filter(isSongAudioReady) : [...state.songs];
+          state.deckPool = shuffle(pool);
+        } else {
+          state.deckPool = [];
+        }
+        updateLiveSpotifyBanner();
         loadNextRandomSong();
       }
 
@@ -1817,15 +2834,50 @@
       }
 
       function updateRoundBadge() {
+        const badge = $('round-counter-badge');
+        if (!badge) return;
+        if (state.deckFilter === 'spotify_liked') {
+          badge.textContent = state.liveLikedTotal !== null
+            ? `Ronda ${state.round || 0} • Me Gusta (${state.liveLikedTotal})`
+            : `Ronda ${state.round || 0} • Me Gusta`;
+          return;
+        }
+        if (state.deckFilter === 'spotify_top') {
+          badge.textContent = state.liveTopLoaded && state.liveTopPool.length > 0
+            ? `Ronda ${state.round || 0} • Top (${state.liveTopPool.length})`
+            : `Ronda ${state.round || 0} • Top Spotify`;
+          return;
+        }
+        if (state.deckFilter === 'spotify_playlists') {
+          badge.textContent = `Ronda ${state.round || 0} • Playlists en vivo`;
+          return;
+        }
+        if (state.deckFilter === 'spotify_random') {
+          const langLabel = state.liveLang === 'latinas' ? 'Latinas' : state.liveLang === 'en' ? 'En inglés' : 'Mixto';
+          const genreObj = state.liveGenre !== 'all' && (state.liveLang === 'latinas' || state.liveLang === 'en')
+            ? (LIVE_GENRES[state.liveLang] || []).find((g) => g.id === state.liveGenre)
+            : null;
+          const eraObj = LIVE_ERA_RANGES[state.liveEra];
+          const detail = genreObj ? genreObj.short : (eraObj && state.liveEra !== 'all' ? eraObj.short : 'Todo');
+          badge.textContent = `Ronda ${state.round || 0} • ${langLabel} (${detail})`;
+          return;
+        }
         const remaining = Math.max(0, state.deckPool.length - state.usedIds.size);
-        $('round-counter-badge').textContent = `Ronda ${state.round || 0} • Restantes: ${remaining}`;
+        badge.textContent = `Ronda ${state.round || 0} • Restantes: ${remaining}`;
       }
 
       function loadNextRandomSong() {
+        const seq = ++state.liveFetchSeq;
         state.revealed = false;
         state.hasRevealedCurrent = false;
         $('mystery-flip-card').classList.remove('is-flipped');
 
+        if (isLiveSpotifyMode(state.deckFilter)) {
+          loadNextLiveSpotifySong(seq);
+          return;
+        }
+
+        setLiveButtonsBusy(false);
         const song = drawNextSong();
         if (!song) {
           if (state.deckPool.length === 0) {
@@ -1877,6 +2929,13 @@
         } else {
           ytLink.classList.add('hidden');
           ytLink.classList.remove('flex');
+        }
+
+        const saveLiveBtn = $('btn-save-live-song');
+        if (saveLiveBtn) {
+          const canSave = Boolean(song.isLiveSpotify && song.spotifyId && !state.songs.some((s) => s.spotifyId === song.spotifyId));
+          saveLiveBtn.classList.toggle('hidden', !canSave);
+          saveLiveBtn.classList.toggle('flex', canSave);
         }
 
         $('mystery-flip-card').classList.add('is-flipped');
@@ -1952,8 +3011,64 @@
       });
       $('deck-filter-select').addEventListener('change', (e) => {
         state.deckFilter = e.target.value;
+        safeSetStorage(localStorage, STORAGE_DECK_MODE, state.deckFilter);
+        state.liveSearchBuffer = [];
         rebuildDeck(false);
-        showToast('Mazo actualizado y mezclado.', 'success');
+        if (!isLiveSpotifyMode(state.deckFilter)) {
+          showToast('Mazo actualizado y mezclado.', 'success');
+        }
+      });
+      document.querySelectorAll('.live-lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const chosen = btn.dataset.liveLang;
+          const wasRandom = state.deckFilter === 'spotify_random';
+          if (wasRandom && state.liveLang === chosen) return;
+          state.liveLang = chosen;
+          state.liveGenre = 'all';
+          state.deckFilter = 'spotify_random';
+          state.liveSearchBuffer = [];
+          safeSetStorage(localStorage, STORAGE_DECK_MODE, state.deckFilter);
+          safeSetStorage(localStorage, STORAGE_LIVE_LANG, state.liveLang);
+          safeSetStorage(localStorage, STORAGE_LIVE_GENRE, state.liveGenre);
+          populateLiveGenreSelect();
+          updateDeckCounts();
+          updateLiveControlsUI();
+          const label = chosen === 'latinas' ? 'Latinas (de todo tipo)' : chosen === 'en' ? 'En inglés (de todo tipo)' : 'Mixto (Latinas + Inglés)';
+          showToast(`Spotify en vivo: ${label}.`, 'success');
+          if (wasRandom) loadNextRandomSong();
+          else rebuildDeck(false);
+        });
+      });
+      $('spotify-live-genre').addEventListener('change', (e) => {
+        state.liveGenre = e.target.value;
+        safeSetStorage(localStorage, STORAGE_LIVE_GENRE, state.liveGenre);
+        state.liveSearchBuffer = [];
+        if (state.deckFilter === 'spotify_random') {
+          loadNextRandomSong();
+        }
+      });
+      $('spotify-live-era').addEventListener('change', (e) => {
+        state.liveEra = e.target.value;
+        safeSetStorage(localStorage, STORAGE_LIVE_ERA, state.liveEra);
+        state.liveSearchBuffer = [];
+        if (state.deckFilter === 'spotify_random') {
+          loadNextRandomSong();
+        }
+      });
+      $('btn-save-live-song').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const song = state.currentSong;
+        if (!song || !song.spotifyId) return;
+        if (state.songs.some((s) => s.spotifyId === song.spotifyId)) {
+          showToast('Esta canción ya está en "Mis canciones".', 'info');
+          return;
+        }
+        const { isLiveSpotify, ...cleanSong } = song;
+        state.songs.unshift({ ...cleanSong, id: uid() });
+        saveSongs();
+        $('btn-save-live-song').classList.add('hidden');
+        $('btn-save-live-song').classList.remove('flex');
+        showToast('Canción guardada en "Mis canciones".', 'success');
       });
       $('btn-reset-deck').addEventListener('click', () => {
         openModal({
@@ -2214,6 +3329,456 @@
       }
       $('search-songs').addEventListener('input', renderSongsList);
 
+      // -------------------------------------------------------------------
+      // HERRAMIENTAS AUTOMÁTICAS DE SPOTIFY (BUSCAR/VINCULAR + PLAYLISTS)
+      // -------------------------------------------------------------------
+      function sleepMs(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      // Calcula similitud por coincidencia de palabras entre dos textos normalizados
+      function tokenOverlapScore(target, candidate) {
+        const aTokens = normalizeMatchText(target).split(' ').filter(Boolean);
+        const bTokens = new Set(normalizeMatchText(candidate).split(' ').filter(Boolean));
+        if (!aTokens.length || !bTokens.size) return 0;
+        let hits = 0;
+        aTokens.forEach((t) => { if (bTokens.has(t)) hits++; });
+        return hits / aTokens.length;
+      }
+
+      // Puntúa cada pista candidata devuelta por /v1/search para elegir la versión original más fiel
+      function scoreSpotifyCandidate(song, track) {
+        const normTargetTitle = normalizeMatchText(song.title);
+        const normCandTitle = normalizeMatchText(track.name);
+        const titleScore = tokenOverlapScore(normTargetTitle, normCandTitle);
+
+        const candArtists = (track.artists || []).map((a) => a.name).join(' ');
+        const artistFullScore = tokenOverlapScore(song.artist, candArtists);
+        const artistMainScore = tokenOverlapScore(primaryArtistName(song.artist), candArtists);
+        const artistScore = Math.max(artistFullScore, artistMainScore);
+
+        let score = titleScore * 0.56 + artistScore * 0.36;
+
+        // Pequeño bono si coincide exactamente el título limpio
+        if (normTargetTitle && normTargetTitle === normCandTitle) score += 0.08;
+
+        // Bono por cercanía con el año original (ayuda a evitar reediciones/remasters posteriores)
+        const relMatch = String(track.album?.release_date || '').match(/^(\d{4})/);
+        if (relMatch && Number.isFinite(Number(song.year))) {
+          const diff = Math.abs(parseInt(relMatch[1], 10) - Number(song.year));
+          if (diff === 0) score += 0.08;
+          else if (diff <= 1) score += 0.04;
+        }
+
+        // Penaliza versiones no deseadas salvo que el título original también las incluya
+        const avoidTerms = ['karaoke', 'tribute', 'cover', 'made famous', 'instrumental', 'lullaby', '8 bit', 'sped up', 'slowed', 'remix'];
+        for (const term of avoidTerms) {
+          if (normCandTitle.includes(term) && !normTargetTitle.includes(term)) {
+            score -= 0.35;
+          }
+        }
+        return score;
+      }
+
+      // Ejecuta una petición de búsqueda con manejo de un reintento ante límite 429 temporal
+      async function spotifySearchTracksWithRetry(query) {
+        const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=track&limit=5`;
+        try {
+          const res = await spotifyFetch(url);
+          const data = await res.json();
+          return data?.tracks?.items || [];
+        } catch (err) {
+          if (err.status === 429 && err.reason !== 'QUOTA_EXCEEDED') {
+            const waitSec = err.retryAfter > 0 ? Math.min(err.retryAfter, 10) : 3;
+            await sleepMs(waitSec * 1000);
+            const res = await spotifyFetch(url);
+            const data = await res.json();
+            return data?.tracks?.items || [];
+          }
+          throw err;
+        }
+      }
+
+      // Busca la mejor coincidencia en Spotify para una canción existente
+      async function searchBestSpotifyTrack(song) {
+        const cleanTitle = String(song.title || '').replace(/\([^)]*\)/g, '').replace(/,\s*Pt\.?\s*\d+/i, '').trim() || song.title;
+        const mainArtist = primaryArtistName(song.artist) || song.artist;
+        const queries = [
+          `${song.title} ${mainArtist}`,
+        ];
+        if (cleanTitle.toLowerCase() !== String(song.title || '').toLowerCase() || mainArtist !== song.artist) {
+          queries.push(`${cleanTitle} ${mainArtist}`);
+        }
+
+        let bestTrack = null;
+        let bestScore = -1;
+        for (const q of queries) {
+          const items = await spotifySearchTracksWithRetry(q);
+          for (const track of items) {
+            if (!track || !track.id) continue;
+            const s = scoreSpotifyCandidate(song, track);
+            if (s > bestScore) {
+              bestScore = s;
+              bestTrack = track;
+            }
+          }
+          if (bestScore >= 0.78) break;
+        }
+
+        return bestScore >= 0.42 ? bestTrack : null;
+      }
+
+      // Sincroniza referencias actualizadas en deckPool / currentSong sin romper la sesión actual
+      function syncSongIntoActiveDeck(updatedSong) {
+        if (!updatedSong) return;
+        const idx = state.deckPool.findIndex((s) => s.id === updatedSong.id);
+        if (idx !== -1) state.deckPool[idx] = { ...updatedSong };
+        if (state.currentSong && state.currentSong.id === updatedSong.id) {
+          state.currentSong = { ...updatedSong };
+          if (!state.isPlaying) loadCurrentSongAudio(state.currentSong);
+        }
+      }
+
+      // Vincula masivamente las canciones actuales con sus pistas reales en Spotify
+      async function runSpotifyAutoMatch() {
+        if (!state.spotifyTokens?.access_token) {
+          openSpotifyModal();
+          return;
+        }
+        if (state.spotifyMatchRunning) return;
+
+        const onlyMissing = $('chk-match-only-missing').checked;
+        const targets = state.songs.filter((s) => !onlyMissing || !s.spotifyId);
+        if (targets.length === 0) {
+          showToast('Todas tus canciones ya tienen un enlace de Spotify.', 'info');
+          return;
+        }
+
+        state.spotifyMatchRunning = true;
+        state.spotifyMatchCancel = false;
+        updateSpotifyToolsUI();
+
+        const stopBtn = $('btn-spotify-match-stop');
+        const progBox = $('spotify-match-progress-box');
+        const bar = $('spotify-match-bar');
+        const statusText = $('spotify-match-status-text');
+        const countsText = $('spotify-match-counts');
+        const summaryBox = $('spotify-match-summary');
+
+        stopBtn.classList.remove('hidden');
+        progBox.classList.remove('hidden');
+        summaryBox.classList.add('hidden');
+        summaryBox.innerHTML = '';
+
+        let matched = 0;
+        const notFound = [];
+        let abortedMsg = '';
+
+        for (let i = 0; i < targets.length; i++) {
+          if (state.spotifyMatchCancel) {
+            abortedMsg = 'Proceso detenido por el usuario (el progreso encontrado ya se guardó).';
+            break;
+          }
+
+          const song = targets[i];
+          const pct = Math.round(((i + 1) / targets.length) * 100);
+          statusText.textContent = `Buscando: ${song.title} — ${song.artist}`;
+          countsText.textContent = `${i + 1} / ${targets.length}`;
+          bar.style.width = `${pct}%`;
+
+          try {
+            const best = await searchBestSpotifyTrack(song);
+            if (best && best.id) {
+              song.sourceType = 'spotify';
+              song.spotifyId = best.id;
+              song.spotifyUrl = `https://open.spotify.com/track/${best.id}`;
+              if (Number.isFinite(best.duration_ms) && best.duration_ms > 0) {
+                state.spotifyDurationCache.set(best.id, best.duration_ms / 1000);
+              }
+              syncSongIntoActiveDeck(song);
+              matched++;
+            } else {
+              notFound.push(`${song.title} — ${song.artist} (${song.year})`);
+            }
+          } catch (err) {
+            if (err.status === 401) {
+              abortedMsg = 'Tu sesión de Spotify venció. Reconecta tu cuenta y vuelve a intentar (se guardó lo vinculado hasta ahora).';
+              break;
+            }
+            if (err.status === 429) {
+              abortedMsg = err.reason === 'QUOTA_EXCEEDED'
+                ? 'Se alcanzó la cuota temporal de Spotify API (QUOTA_EXCEEDED). Tu progreso ya se guardó; reanuda más tarde con "Solo canciones sin enlace de Spotify".'
+                : 'Spotify limitó temporalmente las búsquedas (429). Tu progreso ya se guardó; espera un momento y vuelve a intentar.';
+              break;
+            }
+            notFound.push(`${song.title} — ${song.artist} (error temporal)`);
+          }
+
+          // Guarda cada 5 canciones para no perder progreso
+          if ((i + 1) % 5 === 0) {
+            saveSongs();
+            renderSongsList();
+          }
+          // Pausa breve para cuidar la cuota de Spotify API
+          if (i < targets.length - 1) await sleepMs(200);
+        }
+
+        state.spotifyMatchRunning = false;
+        state.spotifyMatchCancel = false;
+        stopBtn.classList.add('hidden');
+        saveSongs();
+        renderSongsList();
+        updateSpotifyToolsUI();
+
+        statusText.textContent = abortedMsg ? 'Pausado con progreso guardado' : 'Búsqueda completada';
+
+        const unmatchedHtml = notFound.length > 0
+          ? `<div class="pt-1.5 border-t border-white/10">
+               <p class="text-[11px] font-semibold text-amberx mb-1">No encontradas / sin vincular (${notFound.length}):</p>
+               <ul class="max-h-32 overflow-y-auto space-y-0.5 text-[11px] text-white/70 list-disc list-inside">
+                 ${notFound.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}
+               </ul>
+             </div>`
+          : '';
+
+        summaryBox.innerHTML = `
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="text-spotify font-bold">✓ Vinculadas: ${matched}</span>
+            <span class="text-amberx font-semibold">• Sin coincidencia: ${notFound.length}</span>
+          </div>
+          ${abortedMsg ? `<p class="text-[11px] text-pink-200">${escapeHtml(abortedMsg)}</p>` : ''}
+          ${unmatchedHtml}
+        `;
+        summaryBox.classList.remove('hidden');
+
+        if (abortedMsg) {
+          showToast(abortedMsg, 'warning');
+        } else {
+          showToast(`¡Listo! ${matched} canción(es) vinculadas a Spotify.`, matched > 0 ? 'success' : 'info');
+        }
+      }
+
+      // Aplica canciones importadas preguntando si reemplazar o agregar sin duplicados
+      function applyImportedSongs(imported, labelText) {
+        if (!imported.length) {
+          showToast('No se encontraron canciones válidas para importar.', 'warning');
+          return;
+        }
+        if (state.songs.length > 0) {
+          openModal({
+            title: `Importar ${imported.length} canciones`,
+            message: `${labelText} Ya tienes ${state.songs.length} canciones. ¿Deseas reemplazar la lista actual o agregar solo las nuevas (sin duplicados)?`,
+            confirmText: 'Reemplazar lista',
+            cancelText: 'Agregar nuevas',
+            onConfirm: () => {
+              state.songs = imported;
+              saveSongs();
+              renderSongsList();
+              if (!isLiveSpotifyMode(state.deckFilter)) rebuildDeck(false);
+              showToast(`Lista reemplazada con ${imported.length} canciones.`, 'success');
+            },
+          });
+          $('modal-cancel').onclick = () => {
+            $('modal-overlay').classList.add('hidden');
+            $('modal-overlay').classList.remove('flex');
+            const existingSpIds = new Set(state.songs.map((s) => s.spotifyId).filter(Boolean));
+            const uniqueNew = imported.filter((s) => !s.spotifyId || !existingSpIds.has(s.spotifyId));
+            state.songs = [...uniqueNew, ...state.songs];
+            saveSongs();
+            renderSongsList();
+            if (!isLiveSpotifyMode(state.deckFilter)) rebuildDeck(false);
+            const skipped = imported.length - uniqueNew.length;
+            showToast(`${uniqueNew.length} nuevas agregadas${skipped > 0 ? ` (${skipped} ya existían)` : ''}.`, 'success');
+          };
+        } else {
+          state.songs = imported;
+          saveSongs();
+          renderSongsList();
+          if (!isLiveSpotifyMode(state.deckFilter)) rebuildDeck(false);
+          showToast(`${imported.length} canciones importadas.`, 'success');
+        }
+      }
+
+      // Carga las playlists del usuario autenticado usando GET /v1/me/playlists
+      async function loadUserSpotifyPlaylists() {
+        if (!state.spotifyTokens?.access_token) {
+          openSpotifyModal();
+          return;
+        }
+        const statusEl = $('spotify-playlist-status');
+        statusEl.textContent = 'Cargando tus playlists de Spotify...';
+        statusEl.classList.remove('hidden');
+        try {
+          const all = [];
+          let nextUrl = 'https://api.spotify.com/v1/me/playlists?limit=50';
+          let pages = 0;
+          while (nextUrl && pages < 4) {
+            const res = await spotifyFetch(nextUrl);
+            const data = await res.json();
+            const batch = data?.items || [];
+            all.push(...batch.filter((p) => p && p.id));
+            nextUrl = data?.next || null;
+            pages++;
+          }
+          state.spotifyPlaylists = all;
+          const sel = $('select-my-playlists');
+          sel.innerHTML = '';
+          if (!all.length) {
+            statusEl.textContent = 'No se encontraron playlists en tu cuenta.';
+            $('my-playlists-picker').classList.add('hidden');
+            return;
+          }
+          all.forEach((p) => {
+            const opt = document.createElement('option');
+            const total = p.items?.total ?? p.tracks?.total;
+            opt.value = p.id;
+            opt.textContent = `${p.name || 'Playlist sin nombre'}${Number.isFinite(total) ? ` (${total})` : ''}`;
+            sel.appendChild(opt);
+          });
+          $('my-playlists-picker').classList.remove('hidden');
+          statusEl.textContent = `${all.length} playlist(s) listas. Elige una y pulsa "Importar lista".`;
+        } catch (err) {
+          if (err.status === 403) {
+            statusEl.textContent = 'Permiso denegado (403): pulsa "Autorizar playlists" arriba o reconecta Spotify.';
+            $('spotify-tools-scope-warning').classList.remove('hidden');
+          } else if (err.status === 401) {
+            statusEl.textContent = 'Sesión vencida: reconecta tu cuenta en Spotify.';
+            openSpotifyModal();
+          } else {
+            statusEl.textContent = `No se pudieron cargar tus playlists (${err.message}).`;
+          }
+        }
+      }
+
+      // Importa las canciones de una playlist usando GET /v1/playlists/{id}/items (con respaldo a /tracks si aplica)
+      async function importSpotifyPlaylist(rawInput) {
+        if (!state.spotifyTokens?.access_token) {
+          openSpotifyModal();
+          return;
+        }
+        const playlistId = extractSpotifyPlaylistId(rawInput);
+        if (!playlistId) {
+          showToast('Pega un enlace o ID válido de playlist de Spotify.', 'error');
+          return;
+        }
+
+        const statusEl = $('spotify-playlist-status');
+        statusEl.textContent = 'Leyendo información de la playlist...';
+        statusEl.classList.remove('hidden');
+
+        try {
+          let playlistName = 'Playlist de Spotify';
+          try {
+            const metaRes = await spotifyFetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}`);
+            const meta = await metaRes.json();
+            if (meta?.name) playlistName = meta.name;
+          } catch (metaErr) {
+            if (metaErr.status === 401) throw metaErr;
+          }
+
+          let endpointMode = 'items';
+          let offset = 0;
+          const limit = 100;
+          const maxTracks = 1000;
+          const collected = [];
+          const seenIds = new Set();
+
+          while (offset < maxTracks) {
+            statusEl.textContent = `Importando "${playlistName}"... (${collected.length} canciones leídas)`;
+            let res;
+            try {
+              res = await spotifyFetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}/${endpointMode}?limit=${limit}&offset=${offset}`);
+            } catch (pageErr) {
+              if (offset === 0 && endpointMode === 'items' && pageErr.status === 404) {
+                endpointMode = 'tracks';
+                res = await spotifyFetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}/${endpointMode}?limit=${limit}&offset=${offset}`);
+              } else {
+                throw pageErr;
+              }
+            }
+
+            const data = await res.json();
+            const entries = data?.items || [];
+            if (!entries.length) break;
+
+            for (const entry of entries) {
+              const track = entry && (entry.item || entry.track);
+              if (!track || !track.id || track.is_local) continue;
+              if (track.type && track.type !== 'track') continue;
+              if (seenIds.has(track.id)) continue;
+              seenIds.add(track.id);
+
+              const yearMatch = String(track.album?.release_date || '').match(/^(\d{4})/);
+              const year = yearMatch ? parseInt(yearMatch[1], 10) : 2000;
+              const artist = (track.artists || []).map((a) => a.name).filter(Boolean).join(', ') || 'Desconocido';
+
+              if (Number.isFinite(track.duration_ms) && track.duration_ms > 0) {
+                state.spotifyDurationCache.set(track.id, track.duration_ms / 1000);
+              }
+
+              collected.push({
+                id: uid(),
+                title: String(track.name || 'Sin título').trim(),
+                artist: artist.trim(),
+                year,
+                start: 0,
+                sourceType: 'spotify',
+                spotifyId: track.id,
+                spotifyUrl: `https://open.spotify.com/track/${track.id}`,
+                youtubeUrl: '',
+                youtubeId: '',
+                directUrl: '',
+              });
+            }
+
+            offset += entries.length;
+            if (!data?.next || entries.length === 0) break;
+            await sleepMs(120);
+          }
+
+          if (!collected.length) {
+            statusEl.textContent = 'La playlist no devolvió pistas reproducibles.';
+            showToast('No se encontraron pistas válidas en esa playlist.', 'warning');
+            return;
+          }
+
+          statusEl.textContent = `✓ Se leyeron ${collected.length} canción(es) de "${playlistName}".`;
+          applyImportedSongs(collected, `Playlist "${playlistName}".`);
+        } catch (err) {
+          if (err.status === 401) {
+            statusEl.textContent = 'Sesión vencida: reconecta Spotify e intenta de nuevo.';
+            openSpotifyModal();
+          } else if (err.status === 403) {
+            statusEl.textContent = 'Error 403: si es tu playlist, pulsa "Autorizar playlists" arriba para dar permisos. Las playlists editoriales oficiales de Spotify suelen estar restringidas en nivel Personal.';
+            $('spotify-tools-scope-warning').classList.remove('hidden');
+          } else if (err.status === 429) {
+            statusEl.textContent = 'Límite temporal de Spotify API (429). Espera unos segundos y vuelve a intentar.';
+          } else {
+            statusEl.textContent = `No se pudo importar la playlist (${err.message}).`;
+          }
+          showToast(statusEl.textContent, 'error');
+        }
+      }
+
+      // Listeners de herramientas automáticas de Spotify
+      $('btn-spotify-tools-connect').addEventListener('click', openSpotifyModal);
+      $('btn-spotify-tools-reauth').addEventListener('click', () => {
+        if (state.spotifyClientId) startSpotifyLogin();
+        else openSpotifyModal();
+      });
+      $('btn-spotify-auto-match').addEventListener('click', runSpotifyAutoMatch);
+      $('btn-spotify-match-stop').addEventListener('click', () => {
+        state.spotifyMatchCancel = true;
+        showToast('Deteniendo después de la canción actual...', 'info');
+      });
+      $('btn-import-spotify-playlist').addEventListener('click', () => {
+        importSpotifyPlaylist($('input-spotify-playlist-url').value);
+      });
+      $('btn-load-my-playlists').addEventListener('click', loadUserSpotifyPlaylists);
+      $('btn-import-selected-playlist').addEventListener('click', () => {
+        importSpotifyPlaylist($('select-my-playlists').value);
+      });
+
       // Exportar / Importar
       function downloadFile(name, content, mime) {
         const blob = new Blob([content], { type: mime });
@@ -2340,11 +3905,35 @@
       // -------------------------------------------------------------------
       // INICIALIZACIÓN
       // -------------------------------------------------------------------
+      const savedDeckMode = safeGetStorage(localStorage, STORAGE_DECK_MODE);
+      if (savedDeckMode && ['all', 'ready', 'spotify_random', 'spotify_liked', 'spotify_top', 'spotify_playlists'].includes(savedDeckMode)) {
+        state.deckFilter = savedDeckMode;
+      }
+      const savedLiveLang = safeGetStorage(localStorage, STORAGE_LIVE_LANG);
+      const savedLiveEra = safeGetStorage(localStorage, STORAGE_LIVE_ERA);
+      const savedLiveGenre = safeGetStorage(localStorage, STORAGE_LIVE_GENRE);
+      if (savedLiveLang && ['mix', 'latinas', 'en'].includes(savedLiveLang)) {
+        state.liveLang = savedLiveLang;
+      } else {
+        // Migración suave desde la preferencia anterior
+        const oldStyle = safeGetStorage(localStorage, STORAGE_LIVE_STYLE);
+        if (oldStyle === 'es') state.liveLang = 'latinas';
+        else if (oldStyle === 'en') state.liveLang = 'en';
+        else if (oldStyle && ['classic', '80s90s', '00s10s', '2020s'].includes(oldStyle)) state.liveEra = oldStyle;
+      }
+      if (savedLiveEra && Object.prototype.hasOwnProperty.call(LIVE_ERA_RANGES, savedLiveEra)) {
+        state.liveEra = savedLiveEra;
+      }
+      if (savedLiveGenre) {
+        state.liveGenre = savedLiveGenre;
+      }
       loadSongs();
       loadSpotifyState();
       handleSpotifyCallback();
+      populateLiveGenreSelect();
       updateDeckCounts();
       updateSourceFieldsUI();
+      updateLiveSpotifyBanner();
       rebuildDeck(true);
       switchTab('play');
     })();
