@@ -2627,18 +2627,34 @@
         state.liveEra = e.target.value;
         state.liveQueue = [];
         safeSetStorage(localStorage, STORAGE_LIVE_ERA, state.liveEra);
+        if (state.deckFilter.startsWith('sp-') && state.revealed) {
+          nextSongCard();
+        }
       });
       $('live-genre-select').addEventListener('change', (e) => {
         state.liveGenre = e.target.value;
         state.liveQueue = [];
         safeSetStorage(localStorage, STORAGE_LIVE_GENRE, state.liveGenre);
+        if (state.deckFilter.startsWith('sp-') && state.revealed) {
+          nextSongCard();
+        }
       });
       document.querySelectorAll('.lang-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.liveLang = btn.dataset.lang;
+          const nextLang = btn.dataset.lang;
+          const changed = nextLang !== state.liveLang;
+          state.liveLang = nextLang;
           state.liveQueue = [];
           safeSetStorage(localStorage, STORAGE_LIVE_LANG, state.liveLang);
           renderLiveGenreOptions();
+          if (changed && state.deckFilter === 'sp-catalog') {
+            stopAllAudio();
+            state.currentSong = null;
+            state.revealed = false;
+            $('mystery-flip-card').classList.remove('is-flipped');
+            $('player-status-text').textContent = 'Idioma actualizado — pulsa Siguiente canción o Reproducir';
+            showToast(`Modo ${nextLang === 'es' ? 'Latinas' : nextLang === 'en' ? 'En inglés' : 'Mixto'} listo.`, 'info');
+          }
         });
       });
 
